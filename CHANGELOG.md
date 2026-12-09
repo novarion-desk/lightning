@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 3.10 – 09.12.2026
+- Fix: Am Beamer und im Projektionsmodus erscheinen ✓ und grüne Balken (Lösungsmarkierung) erst nach «💡 Lösung zeigen», nicht schon mit den Ergebnissen. Im Lehrer-Dashboard sind sie wie bisher immer sichtbar
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.9 – 09.12.2026
 - Fix: Rückfragen («Löschen?», «Beenden?» usw.) erscheinen jetzt in der App statt als Browser-Fenster. Hat man im Browser «Nicht mehr fragen» gewählt, liess sich vorher nichts mehr löschen (auch im Ablauf)
 - Neu: «▶ Neuen Ablauf erstellen» schaltet das linke Formular in den Ablauf-Modus: Fragetyp wählen, ausfüllen, «➕ Zum Ablauf hinzufügen». Ein Klick auf ✏️ im Ablauf lädt die Frage wieder ins Formular
