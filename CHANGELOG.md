@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 3.15 – 09.12.2026
+- Geändert: «Deine Fragen» (laufende und beendete Fragen) steht jetzt links direkt unter «Neue Live-Frage starten» statt in voller Breite darüber
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.14 – 09.12.2026
 - Neu: Abläufe speichern automatisch (Titel, Reihenfolge, Hinzufügen, Entfernen, Bearbeiten). Anzeige «● wird gespeichert … / ✓ gespeichert». Mit «↶ Rückgängig» gehen die letzten 20 Änderungen Schritt für Schritt zurück
 - Neu: Frage im Ablauf antippen – sie erscheint links im Formular, jede Änderung wird sofort in den Ablauf übernommen. «Fertig» beendet das Bearbeiten. Unvollständige Fragen werden trotzdem gespeichert und im Ablauf mit «⚠ unvollständig: …» markiert; «Ablauf starten» nennt die betroffene Frage
