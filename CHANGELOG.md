@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 3.8 – 09.12.2026
+- Neu: Zoom für die Ergebnisse am Beamer und im Projektionsmodus (🔍− / 100 % / 🔍+, bis 300 %). Gilt für alle Antworttypen. Im Projektionsmodus in der Steuerleiste, in der Beamer-Ansicht (2. Gerät) oben rechts. Auch in der Demo
+- Besser: Wortwolke am Beamer wird bei wenigen Begriffen automatisch grösser
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.7 – 28.11.2026
 - Neu: Fragetyp «🎯 Schätzrunde»: bis zu 10 Schätzfragen nacheinander mit einem Code, Antwort per Schieberegler oder Eintippen, auch als Bereich von – bis. «Weiter/Zurück», Grafik «Wo lagen wir?», Beispiel Erster Weltkrieg. Auch in der Demo
 - Neu: «▶ Ablauf»: gespeicherte Vorlagen (auch Schätzrunden) in eine Reihenfolge bringen, speichern und mit einem Code durcharbeiten. Antworten und Bewertungen je Schritt getrennt, CSV für den ganzen Ablauf
