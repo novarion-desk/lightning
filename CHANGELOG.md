@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 3.16 – 09.12.2026
+- Neu: «Deine Fragen» ist einklappbar und zeigt oben die Zahl der laufenden Fragen (Zustand wird gemerkt)
+- Neu: «Alle beenden» und «Ältere beenden» (laufende Fragen, die nicht von heute sind), jeweils mit Rückfrage und «Rückgängig»
+- Neu: Klassen-Filter (Alle Klassen / eine Klasse / ohne Klasse); Knöpfe und Liste beziehen sich auf die gewählte Auswahl
+- Neu: «🧹 Beendete aufräumen»: beendete Fragen älter als 7 Tage oder alle beendeten endgültig löschen (mit Rückfrage)
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.15 – 09.12.2026
 - Geändert: «Deine Fragen» (laufende und beendete Fragen) steht jetzt links direkt unter «Neue Live-Frage starten» statt in voller Breite darüber
 - Keine Änderung an den Firebase-Regeln nötig
