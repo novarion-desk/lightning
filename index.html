@@ -261,6 +261,12 @@
             <p id="solution-hint" class="text-[11px] text-slate-500"></p>
           </div>
 
+          <!-- Erklärung (erscheint mit «Lösung zeigen») -->
+          <div id="explain-box" class="space-y-1.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <label for="explain-text" class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Erklärung (optional) – erscheint zusammen mit «💡 Lösung zeigen»</label>
+            <textarea id="explain-text" rows="2" maxlength="400" placeholder="z. B. Ein Frühwarnsystem im Indischen Ozean gab es erst ab 2006." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"></textarea>
+          </div>
+
           <!-- Zusatzfeld: Richtig/Falsch -->
           <div id="tf-box" class="hidden space-y-2 bg-slate-50 p-4 rounded-xl border border-slate-200">
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500">Die Frage oben ist die Aussage. Richtige Antwort (optional):</label>
@@ -1218,6 +1224,7 @@
         ? 'Stimmt eine Antwort genau überein (Leerzeichen und Gross-/Kleinschreibung egal, Satzzeichen zählen), gibt es automatisch ✅. Sonst entscheidest du.'
         : 'Stimmt eine Antwort genau überein (Gross-/Kleinschreibung, Leerzeichen und Schlusspunkt egal), gibt es automatisch ✅. Sonst entscheidest du.';
       document.getElementById('round-box').classList.toggle('hidden', type !== 'round');
+      document.getElementById('explain-box').classList.toggle('hidden', type === 'round');
       if (type === 'round') renderRoundEditor();
       if (type === 'mc') renderMcEditor();
       if (type === 'order') renderOrderEditor();
@@ -1301,6 +1308,7 @@
       document.getElementById('input-question').value = '';
       document.getElementById('fix-initial-text').value = '';
       document.getElementById('solution-text').value = '';
+      document.getElementById('explain-text').value = '';
       document.getElementById('mc-multi').checked = false;
       mcDraft = [0, 1, 2, 3].map(() => ({ text: '', correct: false }));
       orderDraft = ['', '', ''];
@@ -1323,6 +1331,7 @@
       const type = TYPES.includes(t.type) ? t.type : 'text';
       document.getElementById('input-question').value = t.question || '';
       const sol = t.solution || {};
+      document.getElementById('explain-text').value = typeof sol.explain === 'string' ? sol.explain : '';
       if (type === 'mc') {
         const opts = (t.options || []).slice(0, 8);
         const correct = sol.mcCorrect || [];
@@ -1415,6 +1424,8 @@
       }
       if (form.type !== 'gap' && form.type !== 'match') { /* nichts */ }
       form.image = questionImage || '';
+      const explain = document.getElementById('explain-text').value.trim().slice(0, 400);
+      if (explain && type !== 'round') form.solution.explain = explain;
       if (type === 'text' || type === 'fix') {
         const acc = document.getElementById('solution-text').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 10);
         if (acc.length) form.solution.accepted = acc;
@@ -2587,7 +2598,13 @@
     }
 
     // ---------- Lösung zeigen ----------
+    // Lösung plus (optionale) Erklärung als ein Text für «Lösung zeigen»
     function solutionLabel(data, sol) {
+      const base = solutionLabelBase(data, sol);
+      const ex = data && data.type !== 'round' && sol && typeof sol.explain === 'string' ? sol.explain.trim() : '';
+      return ex ? (base ? base + ' – ' + ex : ex) : base;
+    }
+    function solutionLabelBase(data, sol) {
       if (!data || !sol) return '';
       if (data.type === 'round') { const v = roundStepSolution(data, sol); return v ? roundText(v, data.round.unit) : ''; }
       if (data.type === 'mc' && sol.mcCorrect && sol.mcCorrect.length) return sol.mcCorrect.join(', ');
@@ -2605,7 +2622,7 @@
       if (d.flow) return revealFlowStep();
       if (d.type === 'round') return revealRoundStep();
       const label = solutionLabel(d, currentSolution);
-      if (!label && !d.revealed) return toast('Für diese Frage ist keine Lösung hinterlegt.');
+      if (!label && !d.revealed) return toast('Für diese Frage ist keine Lösung oder Erklärung hinterlegt.');
       updateSession({ revealed: d.revealed ? null : label.slice(0, 600) });
     }
     function updateRevealButtonUI() {
@@ -4652,7 +4669,7 @@
         var classes={},templates=[];
         var cs=await teacherRef().collection('classes').get(); cs.forEach(function(d){classes[d.id]=d.data();});
         var ts=await teacherRef().collection('templates').get(); ts.forEach(function(d){templates.push(Object.assign({id:d.id},d.data()));});
-        var payload={app:'lightning',appVersion:'3.10',exportedAt:new Date().toISOString(),account:currentUser.email,classes:classes,templates:templates};
+        var payload={app:'lightning',appVersion:'3.11',exportedAt:new Date().toISOString(),account:currentUser.email,classes:classes,templates:templates};
         var blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
         var d=new Date();
         return {blob:blob,name:'lightning-backup-'+d.toISOString().slice(0,10)+'.json',info:Object.keys(classes).length+' Klassen, '+templates.length+' Vorlagen'};
@@ -4661,7 +4678,7 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 
-function openAppFeedback(){var q=new URLSearchParams({app:'lightning',version:'3.10',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
+function openAppFeedback(){var q=new URLSearchParams({app:'lightning',version:'3.11',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
 
 /* ===== Zurück-Geste (Handy): ein Schritt zurück statt App schliessen ===== */
 (function(){

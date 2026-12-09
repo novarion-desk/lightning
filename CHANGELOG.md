@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 3.11 – 09.12.2026
+- Neu: Feld «Erklärung (optional)» bei jeder Frage (ausser Schätzrunde). Der Satz erscheint zusammen mit der Lösung, wenn du «💡 Lösung zeigen» drückst (Schüler-Geräte, Beamer, Projektion), z. B. «Falsch – Ein Frühwarnsystem gab es erst ab 2006.». Auch ohne hinterlegte Lösung möglich. Wird mit Vorlagen und Abläufen gespeichert
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.10 – 09.12.2026
 - Fix: Am Beamer und im Projektionsmodus erscheinen ✓ und grüne Balken (Lösungsmarkierung) erst nach «💡 Lösung zeigen», nicht schon mit den Ergebnissen. Im Lehrer-Dashboard sind sie wie bisher immer sichtbar
 - Keine Änderung an den Firebase-Regeln nötig
