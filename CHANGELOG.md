@@ -1,5 +1,12 @@
 # Changelog
 
+## Version 3.14 – 09.12.2026
+- Neu: Abläufe speichern automatisch (Titel, Reihenfolge, Hinzufügen, Entfernen, Bearbeiten). Anzeige «● wird gespeichert … / ✓ gespeichert». Mit «↶ Rückgängig» gehen die letzten 20 Änderungen Schritt für Schritt zurück
+- Neu: Frage im Ablauf antippen – sie erscheint links im Formular, jede Änderung wird sofort in den Ablauf übernommen. «Fertig» beendet das Bearbeiten. Unvollständige Fragen werden trotzdem gespeichert und im Ablauf mit «⚠ unvollständig: …» markiert; «Ablauf starten» nennt die betroffene Frage
+- Neu: «✨ Ablauf mit KI erstellen»: Wunsch eintippen (Thema, Niveau, Anzahl, Fragetypen, optional Material). Die KI schlägt zuerst einen Plan vor, den du anpassen kannst, erstellt dann die Fragen mit Lösungen und zeigt sie in der Import-Vorschau
+- Geändert: Fragen im Ablauf sind eigene Kopien. Änderungen an Einzelfragen wirken nicht mehr in Abläufe, und Einzelfragen löschen lässt Abläufe unberührt. Die Einzelfragen stehen jetzt eingeklappt unter «Neue Live-Frage starten», rechts gibt es nur noch die Abläufe. «📥 Ablauf importieren» ist ein eigener Knopf
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.13 – 09.12.2026
 - Neu: «📥 Ablauf importieren» bei den Abläufen. Text einfügen oder Datei (.txt, .csv, .md, .json) hochladen: eine Zeile pro Frage (`typ | Frage | Antworten | Erklärung: …`), erste Zeile `Ablauf: Titel`. Das Format wird automatisch erkannt (auch JSON). Vorschau zeigt, welche Fragen erkannt wurden und welche Zeilen unklar sind. Im Fenster steht ein fertiger Prompt zum Kopieren für deine KI, der alle Fragetypen mit Beispielen beschreibt (Schätzrunde ist nicht Teil des Imports)
 - Keine Änderung an den Firebase-Regeln nötig

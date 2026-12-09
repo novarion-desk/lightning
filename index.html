@@ -100,7 +100,8 @@
             <div id="session-list-done" class="space-y-2"></div>
           </div>
         </div>
-        <div class="lg:col-span-2 card p-5 sm:p-6 space-y-5">
+        <div class="lg:col-span-2 space-y-5">
+        <div class="card p-5 sm:p-6 space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-bold text-slate-900">Neue Live-Frage starten</h2>
             <div class="flex items-center gap-2">
@@ -117,8 +118,13 @@
           </div>
 
           <div id="edit-bar" class="hidden rounded-xl border-2 border-amber-400 bg-amber-50 p-3" style="scroll-margin-top:130px">
-            <div id="edit-title" class="text-sm font-bold text-amber-900"></div>
-            <div id="edit-hint" class="text-xs text-amber-900 mt-0.5"></div>
+            <div style="display:flex;gap:10px;align-items:flex-start;justify-content:space-between">
+              <div>
+                <div id="edit-title" class="text-sm font-bold text-amber-900"></div>
+                <div id="edit-hint" class="text-xs text-amber-900 mt-0.5"></div>
+              </div>
+              <button type="button" id="edit-done" onclick="finishItemEdit()" class="hidden" style="padding:8px 16px;border-radius:10px;border:0;background:#d97706;color:#fff;font-size:14px;font-weight:700;white-space:nowrap">Fertig</button>
+            </div>
           </div>
 
           <!-- 1. Fragetyp wählen (5 Modi) -->
@@ -370,39 +376,41 @@
           </div>
         </div>
 
-        <!-- BIBLIOTHEK: Abläufe / Einzelfragen -->
-        <div class="card p-5 sm:p-6 flex flex-col justify-between">
-          <div>
-            <div role="tablist" style="display:flex;gap:6px;margin-bottom:10px">
-              <button type="button" id="tab-flows" role="tab" onclick="setLibTab('flows')" style="flex:1;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:700;border:1px solid #c7d2fe">▶ Abläufe <span id="flow-count" style="font-weight:600;opacity:.8">0</span></button>
-              <button type="button" id="tab-tpl" role="tab" onclick="setLibTab('tpl')" style="flex:1;padding:8px 10px;border-radius:10px;font-size:13px;font-weight:700;border:1px solid #c7d2fe">📚 Einzelfragen <span id="template-count" style="font-weight:600;opacity:.8">0</span></button>
+        <!-- EINZELFRAGEN (unter dem Formular) -->
+        <details id="tpl-details" class="card p-5 sm:p-6">
+          <summary style="cursor:pointer;font-weight:700;font-size:15px;color:#0f172a">📚 Einzelfragen <span id="template-count" class="text-xs bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-semibold">0</span> <span style="font-weight:400;font-size:12px;color:#64748b">– gespeicherte Fragen zum schnellen Starten</span></summary>
+          <div style="margin-top:12px">
+            <div id="template-list" class="space-y-2 max-h-[26rem] overflow-y-auto pr-1">
+              <div class="text-xs text-slate-400 italic">Noch keine Einzelfragen gespeichert.</div>
             </div>
-            <p class="text-xs text-slate-500 mb-3">Synchronisiert zwischen deinen Geräten.</p>
+          </div>
+        </details>
+        </div>
 
-            <div id="lib-flows">
-              <div style="display:flex;gap:8px;margin-bottom:8px">
-                <select id="flow-select" onchange="selectFlow(this.value)" aria-label="Ablauf wählen" class="rounded-lg border border-slate-300 px-2 py-2 text-sm bg-white" style="flex:1;min-width:0"></select>
-                <button type="button" onclick="newFlow()" class="text-sm px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 font-semibold" style="white-space:nowrap">＋ Neu</button>
-              </div>
-              <button type="button" onclick="openFlowImport()" class="text-xs font-semibold text-indigo-700 hover:underline" style="margin:0 0 8px">📥 Ablauf importieren (Datei oder Text)</button>
-              <div id="flow-box" class="space-y-2 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-3 mb-3">
-                <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">▶ Ablauf <span id="flow-dirty" class="hidden" style="color:#b45309;text-transform:none;letter-spacing:0;font-weight:600">● nicht gespeichert</span></div>
-                <input type="text" id="flow-name" oninput="flowDirty=true;document.getElementById('flow-dirty').classList.remove('hidden')" maxlength="100" placeholder="Titel, z. B. Einstieg 1. Weltkrieg" aria-label="Titel des Ablaufs" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-semibold" />
-                <div id="flow-list" class="space-y-1.5"></div>
-                <button type="button" onclick="newFlowItem()" class="w-full text-sm py-2 rounded-lg border-2 border-dashed border-indigo-300 bg-white text-indigo-700 font-semibold">＋ Neue Frage</button>
-                <p class="text-[11px] text-slate-500">Reihenfolge: am Griff ⠿ ziehen (oder ↑ ↓). Klasse, Countdown und Feedback-Optionen aus dem Formular links gelten für den ganzen Ablauf. Änderungen an einer Vorlage (✏️) übernimmt der Ablauf automatisch.</p>
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" onclick="startFlow()" class="btn-primary text-sm" style="padding:9px 18px">▶ Ablauf starten</button>
-                  <button type="button" onclick="saveFlow()" class="text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">☁️ Ablauf speichern</button>
-                  <button type="button" id="flow-delete" onclick="deleteCurrentFlow()" class="hidden text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white text-rose-700">🗑 Ablauf löschen</button>
-                </div>
-              </div>
+        <!-- ABLÄUFE (rechts) -->
+        <div class="card p-5 sm:p-6" style="align-self:start">
+          <h3 class="font-bold text-slate-900" style="margin-bottom:4px">▶ Abläufe</h3>
+          <p class="text-xs text-slate-500 mb-3">Synchronisiert zwischen deinen Geräten. Änderungen werden automatisch gespeichert.</p>
+          <div style="display:flex;gap:8px;margin-bottom:8px">
+            <select id="flow-select" onchange="selectFlow(this.value)" aria-label="Ablauf wählen" class="rounded-lg border border-slate-300 px-2 py-2 text-sm bg-white" style="flex:1;min-width:0"></select>
+            <button type="button" onclick="newFlow()" class="text-sm px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 font-semibold" style="white-space:nowrap">＋ Neu</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+            <button type="button" onclick="openFlowAi()" class="text-sm px-3 py-2 rounded-lg border border-indigo-300 bg-indigo-50 text-indigo-700 font-semibold">✨ Ablauf mit KI erstellen</button>
+            <button type="button" onclick="openFlowImport()" class="text-sm px-3 py-2 rounded-lg border border-slate-300 bg-white text-slate-700 font-semibold">📥 Ablauf importieren</button>
+          </div>
+          <div id="flow-box" class="space-y-2 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-3">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">Ablauf <span id="flow-dirty" class="hidden" style="text-transform:none;letter-spacing:0;font-weight:600"></span></div>
+              <button type="button" id="flow-undo" onclick="undoFlow()" disabled style="opacity:.4;padding:5px 10px;border-radius:8px;border:1px solid #c7d2fe;background:#fff;color:#4338ca;font-size:12px;font-weight:700">↶ Rückgängig</button>
             </div>
-
-            <div id="lib-tpl" class="hidden">
-              <div id="template-list" class="space-y-2 max-h-[26rem] overflow-y-auto pr-1">
-                <div class="text-xs text-slate-400 italic">Noch keine Vorlagen gespeichert.</div>
-              </div>
+            <input type="text" id="flow-name" oninput="scheduleFlowSave()" onfocus="snapFlow()" maxlength="100" placeholder="Titel, z. B. Einstieg 1. Weltkrieg" aria-label="Titel des Ablaufs" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-semibold" />
+            <div id="flow-list" class="space-y-1.5"></div>
+            <button type="button" onclick="newFlowItem()" class="w-full text-sm py-2 rounded-lg border-2 border-dashed border-indigo-300 bg-white text-indigo-700 font-semibold">＋ Neue Frage</button>
+            <p class="text-[11px] text-slate-500">Frage antippen: sie erscheint links zum Bearbeiten. Reihenfolge: am Griff ⠿ ziehen (oder ↑ ↓). Klasse, Countdown und Feedback-Optionen aus dem Formular links gelten für den ganzen Ablauf.</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="startFlow()" class="btn-primary text-sm" style="padding:9px 18px">▶ Ablauf starten</button>
+              <button type="button" id="flow-delete" onclick="deleteCurrentFlow()" class="hidden text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white text-rose-700">🗑 Ablauf löschen</button>
             </div>
           </div>
         </div>
@@ -669,6 +677,29 @@
       <div style="display:flex;justify-content:flex-end;gap:8px">
         <button type="button" id="confirm-cancel" style="padding:9px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:14px;font-weight:500">Abbrechen</button>
         <button type="button" id="confirm-ok" style="padding:9px 16px;border-radius:12px;border:0;color:#fff;font-size:14px;font-weight:600"></button>
+      </div>
+    </div>
+  </div>
+  <div id="flow-ai-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="flow-ai-h" style="position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.5);align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto">
+    <div style="background:#fff;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);max-width:44rem;width:100%;padding:20px;margin:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div id="flow-ai-h" style="font-size:18px;font-weight:700;color:#0f172a">✨ Ablauf mit KI erstellen</div>
+        <button type="button" onclick="closeFlowAi()" aria-label="Schliessen" style="border:0;background:none;font-size:18px;color:#64748b">✕</button>
+      </div>
+      <p style="font-size:13px;color:#475569;margin:0 0 10px">Beschreibe, was du brauchst: Thema, Klasse/Niveau, Anzahl Fragen und Fragetypen. Die KI schreibt dir zuerst einen Plan auf. Den kannst du anpassen und mit «OK» bestätigen.</p>
+      <textarea id="flow-ai-wish" rows="4" placeholder="z. B. 5 Fragen zum Tsunami 2004 (Klasse 8, Niveau A): 2× Kurzantwort, 1× Ampel, 2× Satzkorrektur. Gib bei jeder Frage die Lösung an." style="width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-size:14px"></textarea>
+      <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;font-weight:600;color:#4338ca">Material einfügen (optional)</summary>
+        <textarea id="flow-ai-material" rows="5" placeholder="Text, aus dem die Fragen gebildet werden sollen" style="width:100%;margin-top:6px;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-size:13px"></textarea>
+      </details>
+      <div id="flow-ai-plan-wrap" style="display:none;margin-top:12px">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#475569;margin-bottom:4px">Plan der KI (du kannst ihn anpassen)</div>
+        <textarea id="flow-ai-plan" rows="8" style="width:100%;border:2px solid #a5b4fc;border-radius:10px;padding:8px;font-size:13px"></textarea>
+      </div>
+      <div id="flow-ai-status" style="margin-top:10px;font-size:13px;color:#475569"></div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button type="button" onclick="closeFlowAi()" style="padding:9px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:14px;font-weight:500">Abbrechen</button>
+        <button type="button" id="flow-ai-go" onclick="flowAiPlan()" style="padding:9px 16px;border-radius:12px;border:1px solid #6366f1;background:#fff;color:#4338ca;font-size:14px;font-weight:600">Plan vorschlagen</button>
+        <button type="button" id="flow-ai-ok" onclick="flowAiBuild()" style="display:none;padding:9px 16px;border-radius:12px;border:0;background:#4f46e5;color:#fff;font-size:14px;font-weight:600">OK, Fragen erstellen</button>
       </div>
     </div>
   </div>
@@ -1206,6 +1237,7 @@
       im.src = url;
     }
     function setQuestionImage(src) {
+      setTimeout(scheduleItemSync, 0);
       questionImage = src || '';
       const pv = document.getElementById('question-image-preview');
       pv.src = questionImage; pv.classList.toggle('hidden', !questionImage);
@@ -1399,6 +1431,7 @@
       setQuestionImage(t.image || '');
       if ((type === 'text' || type === 'fix') && Array.isArray(sol.accepted)) document.getElementById('solution-text').value = sol.accepted.join('\n');
       selectType(type);
+      scheduleItemSync();
     }
 
     function generateRoomCode(digits) {
@@ -1807,26 +1840,146 @@
     const flowRid = (base, i) => base.slice(0, 34) + flowSuffix(i);
     function flowFilter(data, list) { return data && data.flow ? list.filter(r => r.id.endsWith(flowSuffix(data.flow.i))) : list; }
 
+    const $ = (id) => document.getElementById(id);
+    function itemProblem(t) {
+      try { return (t.type === 'round' ? roundError(t.roundSteps || []) : formError(t)) || ''; } catch (e) { return ''; }
+    }
     function renderFlowBuilder() {
-      flowDraft = flowDraft.map(resolveFlowItem);
-      document.getElementById('flow-list').innerHTML = flowDraft.map((t, i) => `
-        <div data-i="${i}" class="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-2">
+      const editing = editState && editState.kind === 'flowitem' ? editState.item : null;
+      $('flow-list').innerHTML = flowDraft.length ? flowDraft.map((t, i) => {
+        const bad = itemProblem(t);
+        const on = t === editing;
+        return `
+        <div data-i="${i}" class="flex items-start gap-2 rounded-lg bg-white p-2" style="border:${on ? '2px solid #f59e0b' : '1px solid #e2e8f0'}">
           <span class="flow-handle" title="Ziehen zum Verschieben" aria-label="Ziehen zum Verschieben" style="cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:18px;line-height:1;color:#6366f1;padding:2px 4px">⠿</span>
           <span class="text-sm font-bold text-indigo-700">${i + 1}.</span>
-          <span class="flex-1 min-w-0"><span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-600">${escapeHTML(TYPE_LABELS[t.type] || t.type)}${t.type === 'round' ? ' · ' + (t.roundSteps || []).length + ' Fragen' : ''}${t.tplId ? '' : ' · nur im Ablauf'}</span><span class="block text-xs text-slate-800">${escapeHTML(t.question || '')}</span></span>
-          <span class="flex flex-wrap justify-end gap-1" style="max-width:7.5rem">
-          <button type="button" onclick="editFlowItem(${i})" class="text-xs px-2 py-1 rounded border border-slate-200" aria-label="bearbeiten" title="Bearbeiten">✏️</button>
+          <span class="flex-1 min-w-0" onclick="openFlowItem(${i})" title="Antippen zum Bearbeiten" style="cursor:pointer"><span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-600">${escapeHTML(TYPE_LABELS[t.type] || t.type)}${t.type === 'round' ? ' · ' + (t.roundSteps || []).length + ' Fragen' : ''}</span><span class="block text-xs text-slate-800">${escapeHTML(t.question || '') || '<i style="color:#94a3b8">(noch keine Frage)</i>'}</span>${bad ? `<span class="block" style="font-size:11px;color:#b45309;margin-top:2px">⚠ unvollständig: ${escapeHTML(bad)}</span>` : ''}</span>
+          <span class="flex flex-wrap justify-end gap-1" style="max-width:6rem">
           <button type="button" onclick="newFlowItem(${i})" class="text-xs px-2 py-1 rounded border border-slate-200" aria-label="neue Frage danach einfügen" title="Neue Frage danach">＋</button>
           <button type="button" onclick="moveFlowItem(${i},-1)" class="text-xs px-2 py-1 rounded border border-slate-200" aria-label="nach oben">↑</button>
           <button type="button" onclick="moveFlowItem(${i},1)" class="text-xs px-2 py-1 rounded border border-slate-200" aria-label="nach unten">↓</button>
           <button type="button" onclick="removeFlowItem(${i})" class="text-xs px-2 py-1 rounded border border-slate-200" aria-label="aus dem Ablauf entfernen">✕</button>
           </span>
-        </div>`).join('');
-      document.getElementById('flow-dirty').classList.toggle('hidden', !flowDirty);
-      if (!flowDraft.length) document.getElementById('flow-list').innerHTML = '<div class="text-xs text-slate-500 italic">Noch keine Fragen. Links eine Frage erstellen und «➕ Zum Ablauf hinzufügen» wählen.</div>';
-      document.getElementById('flow-delete').classList.toggle('hidden', !flowDraftId);
+        </div>`;
+      }).join('') : '<div class="text-xs text-slate-500 italic">Noch keine Fragen. Unten «＋ Neue Frage» tippen oder links eine Frage erstellen und «➕ Zum Ablauf hinzufügen» wählen.</div>';
+      $('flow-delete').classList.toggle('hidden', !flowDraftId);
+      updateFlowUndoBtn();
+      if (editing) showEditBar();
       initFlowDrag();
     }
+
+    // ---- Automatisch speichern, Rückgängig, Bearbeiten einer Frage im Ablauf ----
+    let flowRev = 0, flowSaveTimer = null, flowSaveChain = Promise.resolve();
+    let flowUndo = [], lastItemSnap = { at: 0, item: null };
+    let itemTimer = null, itemBaseline = '';
+    const FLOW_STATUS = { pending: ['● wird gespeichert …', '#b45309'], saved: ['✓ gespeichert', '#047857'], noname: ['⚠ Titel fehlt – noch nicht gespeichert', '#b45309'], error: ['⚠ Speichern fehlgeschlagen', '#b91c1c'] };
+    function setFlowStatus(k) {
+      const el = $('flow-dirty');
+      if (!k) { el.classList.add('hidden'); return; }
+      el.textContent = FLOW_STATUS[k][0]; el.style.color = FLOW_STATUS[k][1]; el.classList.remove('hidden');
+    }
+    function snapFlow() {
+      const snap = JSON.stringify({ items: flowDraft, name: $('flow-name').value });
+      if (flowUndo[flowUndo.length - 1] === snap) return;
+      flowUndo.push(snap);
+      if (flowUndo.length > 20) flowUndo.shift();
+      updateFlowUndoBtn();
+    }
+    function updateFlowUndoBtn() {
+      const b = $('flow-undo'); if (!b) return;
+      const on = flowUndo.length > 0;
+      b.disabled = !on; b.style.opacity = on ? '1' : '.4';
+    }
+    async function undoFlow() {
+      syncItemNow();
+      if (!flowUndo.length) return;
+      const snap = JSON.parse(flowUndo.pop());
+      if (editState && editState.kind === 'flowitem') cancelEdit();
+      flowDraft = snap.items; $('flow-name').value = snap.name;
+      renderFlowBuilder(); scheduleFlowSave();
+      toast('Rückgängig gemacht');
+    }
+    function scheduleFlowSave() {
+      flowRev++;
+      if (!flowDraft.length && !flowDraftId) { flowDirty = false; setFlowStatus(''); return; }   // leerer, neuer Ablauf: nichts zu speichern
+      flowDirty = true;
+      const name = $('flow-name').value.trim();
+      setFlowStatus(name ? 'pending' : 'noname');
+      clearTimeout(flowSaveTimer);
+      if (name) flowSaveTimer = setTimeout(flowSaveNow, 700);
+    }
+    function flowSaveNow() { clearTimeout(flowSaveTimer); flowSaveChain = flowSaveChain.then(doSaveFlow, doSaveFlow); return flowSaveChain; }
+    async function doSaveFlow() {
+      if (!flowDirty) return true;
+      const name = $('flow-name').value.trim();
+      if (!name) { setFlowStatus('noname'); return false; }
+      if (!flowDraft.length && !flowDraftId) { flowDirty = false; setFlowStatus(''); return true; }
+      const json = JSON.stringify(flowDraft.map(x => { const c = { ...x }; delete c.tplId; return c; }));
+      if (json.length > 900000) { setFlowStatus('error'); toast('Der Ablauf ist zu gross zum Speichern (zu viele Bilder).'); return false; }
+      const rev = flowRev;
+      try {
+        const col = teacherRef().collection('templates');
+        const doc = { type: 'flow', question: name, flowJson: json, createdAt: FV.serverTimestamp() };
+        if (flowDraftId) await col.doc(flowDraftId).set(doc);
+        else { const ref = await col.add(doc); flowDraftId = ref.id; }
+      } catch (e) { setFlowStatus('error'); return false; }
+      if (rev === flowRev) { flowDirty = false; setFlowStatus('saved'); }
+      $('flow-delete').classList.toggle('hidden', !flowDraftId);
+      renderFlowSelect();
+      return true;
+    }
+    async function flushFlowSave() { syncItemNow(); if (flowDirty) await flowSaveNow(); }
+    const saveFlow = () => { flowDirty = true; return flowSaveNow(); };
+
+    // Frage im Ablauf links bearbeiten: jede Änderung geht automatisch in den Ablauf
+    function scheduleItemSync() {
+      if (!editState || editState.kind !== 'flowitem') return;
+      clearTimeout(itemTimer);
+      itemTimer = setTimeout(syncItemNow, 500);
+    }
+    function syncItemNow() {
+      clearTimeout(itemTimer);
+      if (!editState || editState.kind !== 'flowitem') return;
+      const i = flowDraft.indexOf(editState.item);
+      if (i < 0) return;
+      const f = collectFormData();
+      const key = stable(f);
+      if (key === itemBaseline) return;
+      const now = Date.now();
+      if (!(lastItemSnap.item === editState.item && now - lastItemSnap.at < 4000)) snapFlow();
+      lastItemSnap = { at: now, item: f };
+      itemBaseline = key;
+      flowDraft[i] = f; editState.item = f;
+      renderFlowBuilder();
+      scheduleFlowSave();
+    }
+    async function openFlowItem(i) {
+      syncItemNow();
+      const it = flowDraft[i];
+      if (!it || (editState && editState.kind === 'flowitem' && editState.item === it)) return;
+      if (editState && editState.kind === 'template' && !(await askConfirm('Die Bearbeitung der Einzelfrage verwerfen?', 'Verwerfen'))) return;
+      if (!editState && $('input-question').value.trim() && !(await askConfirm('Das Formular wird überschrieben. Nicht gespeicherte Eingaben gehen verloren. Weiter?', 'Weiter'))) return;
+      if (flowDraft.indexOf(it) < 0) return;
+      editState = { kind: 'flowitem', item: it };
+      lastItemSnap = { at: 0, item: null };
+      fillForm(it);
+      itemBaseline = stable(collectFormData());
+      showEditBar();
+      renderFlowBuilder();
+      $('edit-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    function finishItemEdit() { syncItemNow(); cancelEdit(); }
+    function newFlowItem(after) {
+      syncItemNow();
+      if (flowDraft.length >= FLOW_MAX) return toast('Ein Ablauf kann höchstens ' + FLOW_MAX + ' Fragen enthalten.');
+      snapFlow();
+      const item = { type: 'text', question: '', options: [], initialText: '', solution: {}, image: '' };
+      const idx = after === undefined ? flowDraft.length : after + 1;
+      flowDraft.splice(idx, 0, item);
+      renderFlowBuilder(); scheduleFlowSave();
+      openFlowItem(idx);
+    }
+
     // Ziehen zum Umsortieren (Maus, Finger, Stift): am Griff ⠿ anfassen
     function initFlowDrag() {
       const list = document.getElementById('flow-list');
@@ -1866,10 +2019,12 @@
         try { h.releasePointerCapture(e.pointerId); } catch (err) {}
         clearMarks();
         if (cancel || from === to) return;
+        syncItemNow();
+        snapFlow();
         const [it] = flowDraft.splice(from, 1);
         flowDraft.splice(to, 0, it);
-        flowDirty = true;
         renderFlowBuilder();
+        scheduleFlowSave();
       };
       list.addEventListener('pointerup', (e) => finish(e, false));
       list.addEventListener('pointercancel', (e) => finish(e, true));
@@ -1877,31 +2032,44 @@
     async function addToFlow(id) {
       const t = cachedTemplates.find(x => x.id === id);
       if (!t || t.type === 'flow') return;
-      await addToTargetFlow(stripMeta(t), id);
+      await addToTargetFlow(stripMeta(t));
     }
-    function moveFlowItem(i, d) { const j = i + d; if (j < 0 || j >= flowDraft.length) return; [flowDraft[i], flowDraft[j]] = [flowDraft[j], flowDraft[i]]; flowDirty = true; renderFlowBuilder(); }
-    function removeFlowItem(i) { flowDraft.splice(i, 1); flowDirty = true; renderFlowBuilder(); }
-    function clearFlow() { if (editState && editState.kind !== 'template') cancelEdit(); flowDraft = []; flowDraftId = null; flowDirty = false; document.getElementById('flow-name').value = ''; renderFlowBuilder(); }
+    function moveFlowItem(i, d) {
+      syncItemNow();
+      const j = i + d;
+      if (j < 0 || j >= flowDraft.length) return;
+      snapFlow();
+      [flowDraft[i], flowDraft[j]] = [flowDraft[j], flowDraft[i]];
+      renderFlowBuilder(); scheduleFlowSave();
+    }
+    function removeFlowItem(i) {
+      syncItemNow();
+      if (!flowDraft[i]) return;
+      snapFlow();
+      const [it] = flowDraft.splice(i, 1);
+      if (editState && editState.kind === 'flowitem' && editState.item === it) cancelEdit();
+      renderFlowBuilder(); scheduleFlowSave();
+      toast('Frage entfernt', '↶ Rückgängig', undoFlow);
+    }
+    function clearFlow() {
+      clearTimeout(flowSaveTimer); clearTimeout(itemTimer);
+      if (editState && editState.kind === 'flowitem') { editState = null; clearForm(); selectType(currentQuestionType); showEditBar(); }
+      flowDraft = []; flowDraftId = null; flowDirty = false; flowUndo = [];
+      $('flow-name').value = '';
+      setFlowStatus('');
+      renderFlowBuilder();
+    }
     function loadFlow(t) {
-      if (editState && editState.kind !== 'template') cancelEdit();
-      try { flowDraft = JSON.parse(t.flowJson); } catch (e) { return toast('Dieser Ablauf konnte nicht gelesen werden.'); }
-      flowDraftId = t.id;
-      flowDirty = false;
-      setLibTab('flows');
-      document.getElementById('flow-name').value = t.question || '';
+      clearTimeout(flowSaveTimer); clearTimeout(itemTimer);
+      let items;
+      try { items = JSON.parse(t.flowJson); } catch (e) { return toast('Dieser Ablauf konnte nicht gelesen werden.'); }
+      if (editState && editState.kind === 'flowitem') { editState = null; clearForm(); selectType(currentQuestionType); showEditBar(); }
+      flowDraft = items.map(x => { const c = { ...x }; delete c.tplId; return c; });
+      flowDraftId = t.id; flowDirty = false; flowUndo = [];
+      $('flow-name').value = t.question || '';
+      setFlowStatus('');
       renderFlowBuilder();
       renderFlowSelect();
-    }
-    function saveFlow(asCopy) {
-      const name = document.getElementById('flow-name').value.trim();
-      if (!name) return toast('Bitte gib dem Ablauf einen Namen.');
-      if (!flowDraft.length) return toast('Der Ablauf ist noch leer.');
-      const json = JSON.stringify(flowDraft);
-      if (json.length > 900000) return toast('Der Ablauf ist zu gross zum Speichern (zu viele Bilder).');
-      const doc = { type: 'flow', question: name, flowJson: json, createdAt: FV.serverTimestamp() };
-      const col = teacherRef().collection('templates');
-      const job = flowDraftId && !asCopy ? col.doc(flowDraftId).set(doc) : col.add(doc).then(ref => { flowDraftId = ref && ref.id ? ref.id : null; });
-      return job.then(() => { flowDirty = false; renderFlowBuilder(); renderFlowSelect(); toast('Ablauf gespeichert'); return true; }).catch(() => { toast('Ablauf konnte nicht gespeichert werden.'); return false; });
     }
 
     // Vorlagen → einzelne Schritte. Eine Schätzrunde wird zu einem Schritt pro Frage.
@@ -1914,7 +2082,7 @@
         fillForm(t);
         const f = collectFormData();
         const err = formError(f);
-        if (err && !error) error = 'Vorlage ' + (nr + 1) + ' («' + (t.question || '') + '»): ' + err;
+        if (err && !error) error = 'Frage ' + (nr + 1) + ' («' + (t.question || '') + '»): ' + err;
         if (f.type === 'round') (f.roundSteps || []).forEach((s, k) => steps.push({ type: 'round', question: s.q, options: [], initialText: '', image: '', solution: { round: f.roundSteps }, roundSteps: f.roundSteps, k }));
         else {
           // einmal mischen, damit die Reihenfolge beim Zurückblättern gleich bleibt
@@ -1932,13 +2100,18 @@
         unit: f.type === 'number' ? (f.unit || '') : '', round: f.type === 'round' ? roundPublic(f.roundSteps, f.k, id, []) : null
       };
     }
-    function startFlow() {
-      if (!flowDraft.length) return toast('Füge zuerst Vorlagen oder neue Fragen hinzu.');
-      if (editState) return toast('Speichere oder verwirf zuerst deine Bearbeitung.');
+    async function startFlow() {
+      syncItemNow();
+      if (!flowDraft.length) return toast('Füge zuerst Fragen hinzu.');
+      if (editState && editState.kind === 'template') return toast('Speichere oder verwirf zuerst die Bearbeitung der Einzelfrage.');
+      const bad = flowDraft.findIndex(t => itemProblem(t));
+      if (bad >= 0) return toast('Frage ' + (bad + 1) + ' ist unvollständig: ' + itemProblem(flowDraft[bad]));
+      await flushFlowSave();
+      if (editState && editState.kind === 'flowitem') cancelEdit();
       const built = buildFlowSteps(flowDraft);
       if (built.error) return toast(built.error);
       if (JSON.stringify(built.steps).length > 900000) return toast('Der Ablauf ist zu gross (zu viele Bilder).');
-      startSession({ title: document.getElementById('flow-name').value.trim() || 'Ablauf', steps: built.steps });
+      startSession({ title: $('flow-name').value.trim() || 'Ablauf', steps: built.steps });
     }
     function demoFormFor(steps, i) { const f = steps[i]; return f.type === 'round' ? { type: 'round', steps: f.roundSteps, i: f.k, flowStep: i } : { ...f, flowStep: i }; }
 
@@ -3148,50 +3321,13 @@
     // 7. VORLAGEN & KI-IMPORT
     // =========================================================================
     // ---------- Vorlagen bearbeiten & neue Frage direkt im Ablauf ----------
-    let editState = null;     // {kind:'template', id} | {kind:'item', item} | {kind:'new', after}
+    let editState = null;     // {kind:'template', id} (explizit speichern) | {kind:'flowitem', item} (speichert automatisch)
 
     const stripMeta = (t) => { const c = { ...t }; delete c.id; delete c.createdAt; delete c.tplId; return c; };
-    // Verknüpfte Schritte zeigen immer den aktuellen Stand der Vorlage. Gibt es sie nicht mehr, bleibt die Kopie.
-    function resolveFlowItem(it) {
-      const t = it.tplId && cachedTemplates.find(x => x.id === it.tplId && x.type !== 'flow');
-      if (!t) return it;
-      const fresh = { ...stripMeta(t), tplId: it.tplId };
-      Object.keys(it).forEach(k => delete it[k]);
-      return Object.assign(it, fresh);
-    }
+    // Fragen im Ablauf sind eigene Kopien (keine Verknüpfung mehr mit Einzelfragen).
     const stable = (v) => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, key) => (o[key] = x[key], o), {}) : x);
-    // Speichert die Frage als Vorlage (eine identische wird wiederverwendet) und fügt sie verknüpft in den Ablauf ein.
-    let flowSaving = false;
-    async function saveIntoFlow(form, after) {
-      if (flowSaving) return false;
-      if (flowDraft.length >= FLOW_MAX) { toast('Ein Ablauf kann höchstens ' + FLOW_MAX + ' Fragen enthalten.'); return false; }
-      flowSaving = true;
-      try {
-        const key = stable(form);
-        const same = cachedTemplates.find(t => t.type !== 'flow' && stable(stripMeta(t)) === key);
-        const id = same ? same.id : (await teacherRef().collection('templates').add({ ...packTemplate(form), createdAt: FV.serverTimestamp() })).id;
-        const item = { ...form, tplId: id };
-        const i = after ? flowDraft.indexOf(after) : -1;
-        if (i < 0) flowDraft.push(item); else flowDraft.splice(i + 1, 0, item);
-        flowDirty = true;
-        renderFlowBuilder();
-        return true;
-      } catch (e) { toast('Vorlage konnte nicht gespeichert werden.'); return false; }
-      finally { flowSaving = false; }
-    }
     // ---------- Abläufe rechts: Auswahl, Neu, Ziel-Dialog ----------
-    let libTab = 'flows';
-    function setLibTab(t) {
-      libTab = t;
-      document.getElementById('lib-flows').classList.toggle('hidden', t !== 'flows');
-      document.getElementById('lib-tpl').classList.toggle('hidden', t !== 'tpl');
-      [['tab-flows', 'flows'], ['tab-tpl', 'tpl']].forEach(([id, k]) => {
-        const el = document.getElementById(id);
-        el.style.background = t === k ? '#4f46e5' : '#fff';
-        el.style.color = t === k ? '#fff' : '#4338ca';
-        el.setAttribute('aria-selected', t === k ? 'true' : 'false');
-      });
-    }
+    function setLibTab() {}
     const savedFlows = () => cachedTemplates.filter(t => t.type === 'flow').sort((a, b) => String(a.question || '').localeCompare(String(b.question || ''), 'de'));
     function renderFlowSelect() {
       const sel = document.getElementById('flow-select');
@@ -3201,23 +3337,25 @@
     }
     async function selectFlow(id) {
       if ((id || '') === (flowDraftId || '')) return;
-      if (flowDirty && !(await askConfirm('Der angezeigte Ablauf ist nicht gespeichert. Trotzdem wechseln? Nicht gespeicherte Änderungen gehen verloren.', 'Wechseln'))) { renderFlowSelect(); return; }
+      await flushFlowSave();
+      if (flowDirty && !(await askConfirm('Der angezeigte Ablauf ist noch nicht gespeichert (Titel fehlt?). Trotzdem wechseln? Nicht gespeicherte Änderungen gehen verloren.', 'Wechseln'))) { renderFlowSelect(); return; }
       const t = id && cachedTemplates.find(x => x.id === id);
       if (t) loadFlow(t); else { clearFlow(); renderFlowSelect(); }
     }
     async function newFlow() {
-      if (flowDraft.length || flowDraftId || document.getElementById('flow-name').value.trim()) {
-        if (flowDirty && !(await askConfirm('Der angezeigte Ablauf ist nicht gespeichert. Trotzdem einen neuen beginnen? Nicht gespeicherte Änderungen gehen verloren.', 'Neuer Ablauf'))) return;
+      await flushFlowSave();
+      if (flowDraft.length || flowDraftId || $('flow-name').value.trim()) {
+        if (flowDirty && !(await askConfirm('Der angezeigte Ablauf ist noch nicht gespeichert (Titel fehlt?). Trotzdem einen neuen beginnen? Nicht gespeicherte Änderungen gehen verloren.', 'Neuer Ablauf'))) return;
         clearFlow();
       }
-      setLibTab('flows');
       renderFlowSelect();
-      document.getElementById('flow-name').focus();
+      $('flow-name').focus();
     }
     async function deleteCurrentFlow() {
       if (!flowDraftId) return;
       const id = flowDraftId;
-      if (!(await askConfirm('Diesen Ablauf löschen? Die einzelnen Fragen (Einzelfragen) bleiben erhalten.', 'Löschen', true))) return;
+      if (!(await askConfirm('Diesen Ablauf löschen? Die Einzelfragen bleiben erhalten.', 'Löschen', true))) return;
+      clearTimeout(flowSaveTimer);
       try { await teacherRef().collection('templates').doc(id).delete(); } catch (e) { return toast('Ablauf konnte nicht gelöscht werden.'); }
       clearFlow();
       renderFlowSelect();
@@ -3265,104 +3403,91 @@
         sync();
       });
     }
-    // Gemeinsamer Weg: Ziel wählen, Frage ganz unten anhängen, Ablauf speichern
-    async function addToTargetFlow(form, tplId) {
+    // Gemeinsamer Weg: Ziel wählen, Frage ganz unten anhängen (als eigene Kopie), Ablauf speichert automatisch
+    async function addToTargetFlow(form) {
+      syncItemNow();
       const target = await askFlowTarget();
       if (!target) return false;
-      if (target.value !== '__cur__' && flowDirty && flowDraft.length && !(await askConfirm('Der bisher angezeigte Ablauf ist nicht gespeichert. Trotzdem wechseln? Nicht gespeicherte Änderungen gehen verloren.', 'Wechseln'))) return false;
-      if (target.value === '__new__') { clearFlow(); document.getElementById('flow-name').value = target.name; }
+      if (target.value !== '__cur__') {
+        await flushFlowSave();
+        if (flowDirty && flowDraft.length && !(await askConfirm('Der bisher angezeigte Ablauf ist noch nicht gespeichert (Titel fehlt?). Trotzdem wechseln? Nicht gespeicherte Änderungen gehen verloren.', 'Wechseln'))) return false;
+      }
+      if (target.value === '__new__') { clearFlow(); $('flow-name').value = target.name; }
       else if (target.value !== '__cur__') { const t = cachedTemplates.find(x => x.id === target.value); if (!t) return false; loadFlow(t); }
-      else if (target.name) document.getElementById('flow-name').value = target.name;
+      else if (target.name) $('flow-name').value = target.name;
       if (flowDraft.length >= FLOW_MAX) { toast('Ein Ablauf kann höchstens ' + FLOW_MAX + ' Fragen enthalten.'); return false; }
-      if (tplId) { flowDraft.push({ ...form, tplId }); flowDirty = true; renderFlowBuilder(); }
-      else if (!(await saveIntoFlow(form, null))) return false;
-      setLibTab('flows');
-      if (!(await saveFlow())) return false;
-      toast('Zum Ablauf «' + document.getElementById('flow-name').value.trim() + '» hinzugefügt (Nr. ' + flowDraft.length + ')');
+      snapFlow();
+      const c = { ...form }; delete c.tplId;
+      flowDraft.push(c);
+      renderFlowBuilder(); scheduleFlowSave();
+      if (!(await flowSaveNow())) return false;
+      toast('Zum Ablauf «' + $('flow-name').value.trim() + '» hinzugefügt (Nr. ' + flowDraft.length + ')');
       return true;
     }
     async function addCurrentToFlow() {
       const form = collectFormData();
       const err = formError(form);
       if (err) return toast(err);
-      if (!(await addToTargetFlow(form, null))) return;
+      if (!(await addToTargetFlow(form))) return;
       clearForm();
       selectType(currentQuestionType);
     }
 
     function showEditBar() {
-      const on = !!editState;
-      document.getElementById('edit-bar').classList.toggle('hidden', !on);
-      document.getElementById('edit-actions').classList.toggle('hidden', !on);
-      document.getElementById('normal-actions').classList.toggle('hidden', on);
+      const on = !!editState, auto = on && editState.kind === 'flowitem';
+      $('edit-bar').classList.toggle('hidden', !on);
+      $('edit-actions').classList.toggle('hidden', !on || auto);
+      $('normal-actions').classList.toggle('hidden', on);
+      $('edit-done').classList.toggle('hidden', !auto);
       if (!on) return;
-      document.getElementById('edit-title').textContent = editState.kind === 'new' ? '➕ Neue Frage für den Ablauf' : (editState.kind === 'item' ? '✏️ Du bearbeitest eine Frage im Ablauf' : '✏️ Du bearbeitest eine gespeicherte Vorlage');
-      document.getElementById('edit-hint').textContent = editState.kind === 'template' ? 'Die Änderung gilt auch in allen Abläufen, die diese Vorlage verwenden. Laufende Sitzungen bleiben unverändert.' : (editState.kind === 'new' ? 'Die Frage wird auch als Vorlage gespeichert. Vergiss nicht, den Ablauf zu speichern.' : 'Diese Frage gehört nur zum Ablauf. Vergiss nicht, den Ablauf zu speichern.');
-      document.getElementById('edit-save').textContent = editState.kind === 'new' ? '💾 Speichern + in den Ablauf' : '💾 Änderungen speichern';
+      if (auto) {
+        const i = flowDraft.indexOf(editState.item);
+        $('edit-title').textContent = '✏️ Frage ' + (i + 1) + ' im Ablauf «' + ($('flow-name').value.trim() || 'ohne Titel') + '»';
+        $('edit-hint').textContent = 'Änderungen werden automatisch gespeichert. «Fertig» beendet das Bearbeiten.';
+      } else {
+        $('edit-title').textContent = '✏️ Du bearbeitest eine Einzelfrage';
+        $('edit-hint').textContent = 'Die Änderung gilt nur für diese Einzelfrage, nicht für Abläufe.';
+        $('edit-save').textContent = '💾 Änderungen speichern';
+      }
     }
     async function beginEdit(state, source) {
-      if (document.getElementById('input-question').value.trim() && !(await askConfirm('Das Formular wird überschrieben. Nicht gespeicherte Eingaben gehen verloren. Weiter?', 'Weiter'))) return;
+      syncItemNow();
+      const inFlowEdit = editState && editState.kind === 'flowitem';
+      if (!inFlowEdit && $('input-question').value.trim() && !(await askConfirm('Das Formular wird überschrieben. Nicht gespeicherte Eingaben gehen verloren. Weiter?', 'Weiter'))) return;
+      if (editState && editState.kind === 'flowitem') cancelEdit();
       editState = state;
       if (source) fillForm(source); else { clearForm(); selectType(currentQuestionType); }
       showEditBar();
-      document.getElementById('edit-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      renderFlowBuilder();
+      $('edit-bar').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
     function cancelEdit() {
       if (!editState) return;
+      if (editState.kind === 'flowitem') syncItemNow();
+      clearTimeout(itemTimer);
       editState = null;
       clearForm();
       selectType(currentQuestionType);
       showEditBar();
+      renderFlowBuilder();
     }
     function editTemplate(id) {
       const t = cachedTemplates.find(x => x.id === id);
       if (t && t.type !== 'flow') beginEdit({ kind: 'template', id }, t);
     }
-    function editFlowItem(i) {
-      const it = flowDraft[i];
-      if (!it) return;
-      if (it.tplId && cachedTemplates.some(x => x.id === it.tplId)) return editTemplate(it.tplId);
-      beginEdit({ kind: 'item', item: it }, it);
-    }
-    function newFlowItem(after) {
-      if (flowDraft.length >= FLOW_MAX) return toast('Ein Ablauf kann höchstens ' + FLOW_MAX + ' Vorlagen enthalten.');
-      beginEdit({ kind: 'new', after: after === undefined ? null : flowDraft[after] }, null);
-    }
     async function saveEdit() {
       const state = editState;
-      if (!state) return;
+      if (!state || state.kind !== 'template') return;
       const form = collectFormData();
       const err = formError(form);
       if (err) return toast(err);
-      if (state.kind === 'template') {
-        const old = cachedTemplates.find(x => x.id === state.id);
-        if (!old) return toast('Diese Vorlage gibt es nicht mehr.');
-        try {
-          const col = teacherRef().collection('templates');
-          await col.doc(state.id).set({ ...packTemplate(form), createdAt: old.createdAt || FV.serverTimestamp() });
-          // Kopien in gespeicherten Abläufen nachführen (gilt auch, falls die Vorlage später gelöscht wird)
-          const fresh = { ...form, tplId: state.id };
-          for (const f of cachedTemplates.filter(x => x.type === 'flow')) {
-            let items; try { items = JSON.parse(f.flowJson); } catch (e) { continue; }
-            if (!items.some(x => x.tplId === state.id)) continue;
-            const json = JSON.stringify(items.map(x => x.tplId === state.id ? fresh : x));
-            if (json.length > 900000) { toast('Ablauf «' + f.question + '» ist zu gross und konnte nicht nachgeführt werden.'); continue; }
-            await col.doc(f.id).set({ type: 'flow', question: f.question, flowJson: json, createdAt: f.createdAt || FV.serverTimestamp() });
-          }
-          flowDraft = flowDraft.map(x => x.tplId === state.id ? { ...fresh } : x);
-        } catch (e) { return toast('Änderung konnte nicht gespeichert werden.'); }
-        toast('Vorlage geändert');
-      } else if (state.kind === 'item') {
-        const i = flowDraft.indexOf(state.item);
-        if (i < 0) flowDraft.push(form); else flowDraft[i] = form;
-        flowDirty = true;
-        toast('Frage im Ablauf geändert – Ablauf noch speichern');
-      } else {
-        if (!(await saveIntoFlow(form, state.after))) return;
-        toast('Gespeichert und in den Ablauf eingefügt – Ablauf noch speichern');
-      }
+      const old = cachedTemplates.find(x => x.id === state.id);
+      if (!old) return toast('Diese Einzelfrage gibt es nicht mehr.');
+      try {
+        await teacherRef().collection('templates').doc(state.id).set({ ...packTemplate(form), createdAt: old.createdAt || FV.serverTimestamp() });
+      } catch (e) { return toast('Änderung konnte nicht gespeichert werden.'); }
+      toast('Einzelfrage geändert');
       cancelEdit();
-      renderFlowBuilder();
     }
 
     // Firestore erlaubt keine Listen in Listen. Lücken werden darum verpackt gespeichert,
@@ -3395,10 +3520,8 @@
     function renderTemplates() {
       const singles = cachedTemplates.filter(t => t.type !== 'flow');
       document.getElementById('template-count').textContent = singles.length;
-      document.getElementById('flow-count').textContent = savedFlows().length;
       renderFlowBuilder();
       renderFlowSelect();
-      setLibTab(libTab);
       const list = document.getElementById('template-list');
       if (singles.length === 0) {
         list.innerHTML = '<div class="text-xs text-slate-400 italic">Noch keine Einzelfragen gespeichert.</div>';
@@ -3484,11 +3607,11 @@
       return{keys,order};
     }
     async function fetchT(url,opt,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||45000);try{return await fetch(url,Object.assign({signal:c.signal},opt));}finally{clearTimeout(t);}}
-    async function askAI(system,user,onStatus){
+    async function askAI(system,user,onStatus,maxTokens){
       const {keys,order,shared}=await loadAiKeys();const errs=[];const t0=Date.now();
       if(shared){
         if(onStatus)onStatus('Die KI arbeitet (gemeinsamer Zugang, Mistral) …');
-        const r=await SharedKI.ask({system:system,user:user,maxTokens:2500});
+        const r=await SharedKI.ask({system:system,user:user,maxTokens:maxTokens||2500});
         window.aiLastInfo='Mistral (gemeinsamer Zugang), '+((Date.now()-t0)/1000).toFixed(1)+' s';
         return r.answer;
       }
@@ -3839,10 +3962,10 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
       if (sol.explain) f.solution.explain = String(sol.explain).trim().slice(0, 400);
       return f;
     }
-    function openFlowImport() {
+    function openFlowImport(prefill) {
       document.getElementById('flow-import-prompt').value = IMPORT_PROMPT;
       importTitleTouched = false;
-      document.getElementById('flow-import-text').value = '';
+      document.getElementById('flow-import-text').value = typeof prefill === 'string' ? prefill : '';
       document.getElementById('flow-import-title').value = '';
       document.getElementById('flow-import-file').value = '';
       refreshFlowImport();
@@ -3888,7 +4011,8 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
       if (ok.length > FLOW_MAX) return toast('Ein Ablauf kann höchstens ' + FLOW_MAX + ' Fragen enthalten.');
       const json = JSON.stringify(ok.map(i => i.form));
       if (json.length > 900000) return toast('Der Ablauf ist zu gross zum Speichern.');
-      if (flowDirty && !(await askConfirm('Der angezeigte Ablauf ist nicht gespeichert. Trotzdem importieren? Nicht gespeicherte Änderungen gehen verloren.', 'Importieren'))) return;
+      await flushFlowSave();
+      if (flowDirty && !(await askConfirm('Der angezeigte Ablauf ist noch nicht gespeichert (Titel fehlt?). Trotzdem importieren? Nicht gespeicherte Änderungen gehen verloren.', 'Importieren'))) return;
       try {
         const ref = await teacherRef().collection('templates').add({ type: 'flow', question: name, flowJson: json, createdAt: FV.serverTimestamp() });
         closeFlowImport();
@@ -3897,6 +4021,8 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
       } catch (e) { toast('Ablauf konnte nicht gespeichert werden.'); }
     }
     document.addEventListener('DOMContentLoaded', () => {
+      const formCard = document.getElementById('input-question').closest('.card');
+      if (formCard) ['input', 'change', 'click'].forEach(ev => formCard.addEventListener(ev, scheduleItemSync));
       const ta = document.getElementById('flow-import-text'), ti = document.getElementById('flow-import-title'), fi = document.getElementById('flow-import-file');
       if (!ta) return;
       ta.addEventListener('input', () => { clearTimeout(importTimer); importTimer = setTimeout(refreshFlowImport, 200); });
@@ -3909,6 +4035,76 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
         catch (e) { toast('Die Datei konnte nicht gelesen werden.'); }
       });
     });
+
+
+    // ---------- Ablauf mit KI erstellen: Wunsch → Plan → Fragen → Import-Vorschau ----------
+    const AI_PLAN_SYSTEM = `Du bist eine Unterrichtsassistenz für Lehrpersonen der Sekundarstufe. Schreibe auf Deutsch (Schweizer Rechtschreibung: ss statt ß), ausser die Lehrperson wünscht eine andere Sprache.
+Die Lehrperson beschreibt, was sie für einen Ablauf mit Live-Fragen braucht. Schreibe NUR einen kurzen Plan, formuliere die Fragen noch nicht aus.
+Format: Erste Zeile «Titel: …». Danach pro Zeile «N. Fragetyp – worum es in dieser Frage geht».
+Erlaubte Fragetypen: Kurzantwort, Multiple Choice, Richtig/Falsch, Ampel, Satz-Korrektur, Reihenfolge, Wortwolke, Zahl/Schätzung, Lückentext, Zuordnen, Selbsteinschätzung.
+Halte dich genau an die gewünschte Anzahl und Verteilung der Fragetypen. Wähle sonst passende Typen und mische sie sinnvoll. Höchstens 12 Fragen. Keine weiteren Erklärungen.`;
+    const AI_SET_SYSTEM = () => `Du erzeugst einen Ablauf mit Live-Fragen für den Unterricht (App «Lightning»). Gib NUR den fertigen Text im unten beschriebenen Format aus, ohne Codeblock und ohne weitere Erklärungen. Setze den verbindlichen Plan der Lehrperson Frage für Frage um.
+Gib bei jeder Frage immer die Lösung an: tf richtig/falsch; mc mit * bei den richtigen Antworten; text mindestens eine Musterlösung; fix den korrigierten Satz; number die Zahl; gap die Lücken in eckigen Klammern; match die Paare; order die richtige Reihenfolge. Füge wo sinnvoll «| Erklärung: …» an (ein kurzer Satz).
+Sprache der Fragen: wie im Wunsch angegeben, sonst Deutsch (Schweizer Rechtschreibung: ss statt ß). Die Typen ampel, cloud und rate haben keine Lösung.
+
+` + IMPORT_PROMPT.slice(IMPORT_PROMPT.indexOf('FORMAT'));
+    function openFlowAi() {
+      if (IS_DEMO) return toast('In der Demo nicht verfügbar.');
+      $('flow-ai-plan-wrap').style.display = 'none';
+      $('flow-ai-ok').style.display = 'none';
+      $('flow-ai-go').textContent = 'Plan vorschlagen';
+      $('flow-ai-status').textContent = '';
+      const m = $('flow-ai-modal');
+      m.classList.remove('hidden'); m.style.display = 'flex';
+      $('flow-ai-wish').focus();
+    }
+    function closeFlowAi() { const m = $('flow-ai-modal'); m.style.display = ''; m.classList.add('hidden'); }
+    function aiUserText(withPlan) {
+      const wish = $('flow-ai-wish').value.trim(), mat = $('flow-ai-material').value.trim();
+      return 'Wunsch der Lehrperson:\n' + wish + (withPlan ? '\n\nVerbindlicher Plan:\n' + $('flow-ai-plan').value.trim() : '') + (mat ? '\n\nMaterial, aus dem die Fragen gebildet werden sollen:\n' + mat.slice(0, 12000) : '');
+    }
+    let flowAiBusy = false;
+    async function flowAiPlan() {
+      if (flowAiBusy) return;
+      if (!$('flow-ai-wish').value.trim()) { $('flow-ai-wish').focus(); return toast('Bitte beschreibe zuerst, was du brauchst.'); }
+      flowAiBusy = true;
+      const st = $('flow-ai-status');
+      try {
+        const ans = await askAI(AI_PLAN_SYSTEM, aiUserText(false), (t) => { st.textContent = t; }, 1200);
+        $('flow-ai-plan').value = String(ans).replace(/```[a-z]*\n?/gi, '').trim();
+        $('flow-ai-plan-wrap').style.display = 'block';
+        $('flow-ai-ok').style.display = 'inline-block';
+        $('flow-ai-go').textContent = 'Neuen Plan vorschlagen';
+        st.textContent = 'Plan prüfen, bei Bedarf anpassen und mit «OK» bestätigen.' + (window.aiLastInfo ? ' (' + window.aiLastInfo + ')' : '');
+      } catch (e) { st.textContent = '⚠ ' + (e.message || 'Die KI hat nicht geantwortet.'); }
+      finally { flowAiBusy = false; }
+    }
+    // Nur Zeilen im Importformat behalten (Codeblöcke und Erklärtext der KI entfernen)
+    function cleanAiSet(raw) {
+      let t = String(raw || '');
+      const fence = t.match(/```[a-z]*\n([\s\S]*?)```/i);
+      if (fence) t = fence[1];
+      return t.split(/\r?\n/).map(l => l.trim()).filter(l => {
+        if (!l) return false;
+        if (/^(?:ablauf|titel|title|name)\s*[:：]/i.test(l) && !l.includes('|')) return true;
+        return l.includes('|') && !!importTypeOf(l.replace(/^\s*(?:[-*•]\s+|\d+\s*[.)]\s+)/, '').split('|')[0]);
+      }).join('\n');
+    }
+    async function flowAiBuild() {
+      if (flowAiBusy) return;
+      if (!$('flow-ai-plan').value.trim()) return toast('Der Plan ist leer.');
+      flowAiBusy = true;
+      const st = $('flow-ai-status');
+      try {
+        const ans = await askAI(AI_SET_SYSTEM(), aiUserText(true), (t) => { st.textContent = t; }, 4000);
+        const text = cleanAiSet(ans);
+        if (!text) { st.textContent = '⚠ Die KI hat kein lesbares Ergebnis geliefert. Bitte nochmals versuchen.'; return; }
+        closeFlowAi();
+        openFlowImport(text);
+        toast('Vorschlag der KI geladen – prüfe die Vorschau und importiere ihn');
+      } catch (e) { st.textContent = '⚠ ' + (e.message || 'Die KI hat nicht geantwortet.'); }
+      finally { flowAiBusy = false; }
+    }
 
     function openImportModal() { document.getElementById('import-modal').classList.remove('hidden'); }
     function closeImportModal() { document.getElementById('import-modal').classList.add('hidden'); }
@@ -5025,7 +5221,7 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
         var classes={},templates=[];
         var cs=await teacherRef().collection('classes').get(); cs.forEach(function(d){classes[d.id]=d.data();});
         var ts=await teacherRef().collection('templates').get(); ts.forEach(function(d){templates.push(Object.assign({id:d.id},d.data()));});
-        var payload={app:'lightning',appVersion:'3.13',exportedAt:new Date().toISOString(),account:currentUser.email,classes:classes,templates:templates};
+        var payload={app:'lightning',appVersion:'3.14',exportedAt:new Date().toISOString(),account:currentUser.email,classes:classes,templates:templates};
         var blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
         var d=new Date();
         return {blob:blob,name:'lightning-backup-'+d.toISOString().slice(0,10)+'.json',info:Object.keys(classes).length+' Klassen, '+templates.length+' Vorlagen'};
@@ -5034,7 +5230,7 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 
-function openAppFeedback(){var q=new URLSearchParams({app:'lightning',version:'3.13',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
+function openAppFeedback(){var q=new URLSearchParams({app:'lightning',version:'3.14',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
 
 /* ===== Zurück-Geste (Handy): ein Schritt zurück statt App schliessen ===== */
 (function(){
