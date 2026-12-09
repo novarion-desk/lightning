@@ -1,5 +1,10 @@
 # Changelog
 
+## Version 3.12 – 09.12.2026
+- Neu: Rechts zwei Reiter «▶ Abläufe» und «📚 Einzelfragen». Bei den Abläufen wählst du oben per Auswahlliste, welcher Ablauf angezeigt wird (nur dieser ist offen, mit Titel und Fragen). «＋ Neu» beginnt einen neuen Ablauf, «🗑 Ablauf löschen» löscht ihn
+- Neu: Links nach dem Erstellen einer Frage entweder «⚡ Live-Session starten» (gleich projizieren) oder «➕ Zum Ablauf hinzufügen». Dann fragt ein Fenster, zu welchem Ablauf (offener, gespeicherter oder neuer mit Titel). Die Frage kommt ganz unten dazu, der Ablauf wird gleich gespeichert. Gleiches bei «＋ Ablauf» in den Einzelfragen
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.11 – 09.12.2026
 - Neu: Feld «Erklärung (optional)» bei jeder Frage (ausser Schätzrunde). Der Satz erscheint zusammen mit der Lösung, wenn du «💡 Lösung zeigen» drückst (Schüler-Geräte, Beamer, Projektion), z. B. «Falsch – Ein Frühwarnsystem gab es erst ab 2006.». Auch ohne hinterlegte Lösung möglich. Wird mit Vorlagen und Abläufen gespeichert
 - Keine Änderung an den Firebase-Regeln nötig
