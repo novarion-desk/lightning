@@ -1,5 +1,11 @@
 # Changelog
 
+## Version 3.9 – 09.12.2026
+- Fix: Rückfragen («Löschen?», «Beenden?» usw.) erscheinen jetzt in der App statt als Browser-Fenster. Hat man im Browser «Nicht mehr fragen» gewählt, liess sich vorher nichts mehr löschen (auch im Ablauf)
+- Neu: «▶ Neuen Ablauf erstellen» schaltet das linke Formular in den Ablauf-Modus: Fragetyp wählen, ausfüllen, «➕ Zum Ablauf hinzufügen». Ein Klick auf ✏️ im Ablauf lädt die Frage wieder ins Formular
+- Neu: Fragen im Ablauf per Ziehen am Griff ⠿ umsortieren (Maus und Finger, ↑ ↓ bleiben). Hinweis «● nicht gespeichert», bis der Ablauf mit «☁️ Ablauf speichern» gesichert ist. Auch in der Demo
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.8 – 09.12.2026
 - Neu: Zoom für die Ergebnisse am Beamer und im Projektionsmodus (🔍− / 100 % / 🔍+, bis 300 %). Gilt für alle Antworttypen. Im Projektionsmodus in der Steuerleiste, in der Beamer-Ansicht (2. Gerät) oben rechts. Auch in der Demo
 - Besser: Wortwolke am Beamer wird bei wenigen Begriffen automatisch grösser

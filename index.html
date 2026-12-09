@@ -121,6 +121,11 @@
             <div id="edit-hint" class="text-xs text-amber-900 mt-0.5"></div>
           </div>
 
+          <div id="flow-mode-bar" class="hidden" style="border:2px solid #a5b4fc;background:#eef2ff;border-radius:12px;padding:12px">
+            <div style="font-size:14px;font-weight:700;color:#312e81">▶ Ablauf-Modus</div>
+            <div style="font-size:12px;color:#312e81;margin-top:2px">Fragetyp wählen, ausfüllen und «Zum Ablauf hinzufügen» tippen. Rechts änderst du die Reihenfolge durch Ziehen am Griff ⠿ und speicherst den ganzen Ablauf.</div>
+          </div>
+
           <!-- 1. Fragetyp wählen (5 Modi) -->
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">1. Fragetyp wählen</label>
@@ -352,7 +357,7 @@
             <button type="button" id="edit-save" onclick="saveEdit()" class="btn-primary px-6 py-3 text-base shadow-sm">Speichern</button>
           </div>
           <div id="normal-actions" class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-            <button type="button" onclick="saveTemplate()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
+            <button type="button" id="btn-save-tpl" onclick="saveTemplate()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">
               ☁️ Als Vorlage speichern
             </button>
             <button type="button" id="btn-save-flow" onclick="saveAndAddToFlow()" class="px-4 py-2.5 rounded-xl border border-indigo-300 bg-white text-indigo-700 text-sm font-semibold">
@@ -374,16 +379,16 @@
             <p class="text-xs text-slate-500 mb-4">Synchronisiert zwischen deinen Geräten.</p>
             <button type="button" onclick="openNewFlow()" class="w-full mb-3 text-sm py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 font-semibold">▶ Neuen Ablauf erstellen</button>
           <div id="flow-box" class="hidden space-y-2 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-3 mb-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">▶ Ablauf zusammenstellen</div>
-            <p class="text-[11px] text-slate-500">Bei Vorlagen auf «＋ Ablauf» tippen oder hier eine neue Frage anlegen.</p>
-            <input type="text" id="flow-name" maxlength="100" placeholder="Name, z. B. Einstieg 1. Weltkrieg" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">▶ Ablauf zusammenstellen <span id="flow-dirty" class="hidden" style="color:#b45309;text-transform:none;letter-spacing:0;font-weight:600">● nicht gespeichert</span></div>
+            <p class="text-[11px] text-slate-500">Links Fragetyp wählen, ausfüllen und zum Ablauf hinzufügen. Reihenfolge: am Griff ⠿ ziehen (oder ↑ ↓). Vorlagen lassen sich auch mit «＋ Ablauf» anhängen.</p>
+            <input type="text" id="flow-name" oninput="flowDirty=true;document.getElementById('flow-dirty').classList.remove('hidden')" maxlength="100" placeholder="Name, z. B. Einstieg 1. Weltkrieg" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white" />
             <div id="flow-list" class="space-y-1.5"></div>
             <button type="button" onclick="newFlowItem()" class="w-full text-sm py-2 rounded-lg border-2 border-dashed border-indigo-300 bg-white text-indigo-700 font-semibold">＋ Neue Frage</button>
             <p class="text-[11px] text-slate-500">Klasse, Countdown und Feedback-Optionen aus dem Formular gelten für den ganzen Ablauf. Änderungen an einer Vorlage (✏️) übernimmt der Ablauf automatisch.</p>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="startFlow()" class="btn-primary text-sm" style="padding:9px 18px">▶ Ablauf starten</button>
               <button type="button" onclick="saveFlow()" class="text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">☁️ Ablauf speichern</button>
-              <button type="button" onclick="clearFlow()" class="text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-600">Schliessen</button>
+              <button type="button" onclick="closeFlow()" class="text-xs px-3 py-2 rounded-lg border border-slate-200 bg-white text-slate-600">Schliessen</button>
             </div>
           </div>
           <div id="template-list" class="space-y-2 max-h-[26rem] overflow-y-auto pr-1">
@@ -648,6 +653,15 @@
   </div>
 
   <!-- TOAST -->
+  <div id="confirm-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-text" style="position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.5);align-items:center;justify-content:center;padding:16px">
+    <div style="background:#fff;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);max-width:24rem;width:100%;padding:20px">
+      <p id="confirm-text" style="font-size:14px;color:#1e293b;margin:0 0 16px;line-height:1.45"></p>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button type="button" id="confirm-cancel" style="padding:9px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:14px;font-weight:500">Abbrechen</button>
+        <button type="button" id="confirm-ok" style="padding:9px 16px;border-radius:12px;border:0;color:#fff;font-size:14px;font-weight:600"></button>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white text-sm px-4 py-2.5 rounded-xl shadow-lg max-w-[90vw] text-center"></div>
 
   <!-- MODAL: KLASSENLISTEN VERWALTEN -->
@@ -1041,7 +1055,7 @@
     }
 
     async function logoutTeacher() {
-      if (currentRoomCode && !confirm('Es läuft noch eine Session. Trotzdem abmelden? Die Session läuft weiter.')) return;
+      if (currentRoomCode && !(await askConfirm('Es läuft noch eine Session. Trotzdem abmelden? Die Session läuft weiter.', 'Abmelden'))) return;
       stopLive();
       stopTeacherData();
       teacherDataFor = null;
@@ -1568,8 +1582,8 @@
     function addRoundStep() { if (roundDraft.length < ROUND_MAX) { roundDraft.push(emptyStep()); renderRoundEditor(); } }
     function removeRoundStep(i) { roundDraft.splice(i, 1); if (!roundDraft.length) roundDraft = [emptyStep()]; renderRoundEditor(); }
     function moveRoundStep(i, d) { const j = i + d; if (j < 0 || j >= roundDraft.length) return; [roundDraft[i], roundDraft[j]] = [roundDraft[j], roundDraft[i]]; renderRoundEditor(); }
-    function loadRoundExample() {
-      if (roundDraft.some(s => s.q.trim()) && !confirm('Die jetzigen Fragen durch das Beispiel ersetzen?')) return;
+    async function loadRoundExample() {
+      if (roundDraft.some(s => s.q.trim()) && !(await askConfirm('Die jetzigen Fragen durch das Beispiel ersetzen?', 'Ersetzen'))) return;
       roundDraft = WW1_ROUND.map(toDraft);
       document.getElementById('input-question').value = 'Schätzrunde: Erster Weltkrieg';
       renderRoundEditor();
@@ -1732,6 +1746,7 @@
     const FLOW_MAX = 30;
     let flowDraft = [];          // Kopien der gewählten Vorlagen
     let flowDraftId = null;      // gespeicherter Ablauf, der gerade bearbeitet wird
+    let flowDirty = false;       // Änderungen seit dem letzten Speichern
     let flowSteps = null;        // laufende Session (Lehrperson): alle Schritte inkl. Lösungen
     let flowStepShown = null;
     let allResponses = [];
@@ -1746,7 +1761,8 @@
       flowDraft = flowDraft.map(resolveFlowItem);
       box.classList.toggle('hidden', !flowDraft.length && !flowOpen);
       document.getElementById('flow-list').innerHTML = flowDraft.map((t, i) => `
-        <div class="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-2">
+        <div data-i="${i}" class="flex items-start gap-2 rounded-lg border border-slate-200 bg-white p-2">
+          <span class="flow-handle" title="Ziehen zum Verschieben" aria-label="Ziehen zum Verschieben" style="cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:18px;line-height:1;color:#6366f1;padding:2px 4px">⠿</span>
           <span class="text-sm font-bold text-indigo-700">${i + 1}.</span>
           <span class="flex-1 min-w-0"><span class="block text-[10px] font-bold uppercase tracking-wider text-indigo-600">${escapeHTML(TYPE_LABELS[t.type] || t.type)}${t.type === 'round' ? ' · ' + (t.roundSteps || []).length + ' Fragen' : ''}${t.tplId ? '' : ' · nur im Ablauf'}</span><span class="block text-xs text-slate-800">${escapeHTML(t.question || '')}</span></span>
           <span class="flex flex-wrap justify-end gap-1" style="max-width:7.5rem">
@@ -1757,24 +1773,90 @@
           <button type="button" onclick="removeFlowItem(${i})" class="text-xs px-2 py-1 rounded border border-slate-200" aria-label="aus dem Ablauf entfernen">✕</button>
           </span>
         </div>`).join('');
+      document.getElementById('flow-dirty').classList.toggle('hidden', !flowDirty);
+      initFlowDrag();
+      updateFormMode();
+    }
+    // Ziehen zum Umsortieren (Maus, Finger, Stift): am Griff ⠿ anfassen
+    function initFlowDrag() {
+      const list = document.getElementById('flow-list');
+      if (list._dragInit) return;
+      list._dragInit = true;
+      let drag = null;
+      const clearMarks = () => list.querySelectorAll('[data-i]').forEach(r => { r.style.boxShadow = ''; r.style.opacity = ''; r.style.background = ''; });
+      list.addEventListener('pointerdown', (e) => {
+        const h = e.target.closest('.flow-handle');
+        if (!h) return;
+        const row = h.closest('[data-i]');
+        if (!row) return;
+        e.preventDefault();
+        drag = { from: +row.dataset.i, to: +row.dataset.i, id: e.pointerId, h };
+        try { h.setPointerCapture(e.pointerId); } catch (err) {}
+        row.style.opacity = '.55';
+      });
+      list.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const rows = [...list.querySelectorAll('[data-i]')];
+        if (!rows.length) return;
+        let to = drag.to;
+        const first = rows[0].getBoundingClientRect(), last = rows[rows.length - 1].getBoundingClientRect();
+        if (e.clientY < first.top) to = 0;
+        else if (e.clientY > last.bottom) to = rows.length - 1;
+        else for (const r of rows) { const b = r.getBoundingClientRect(); if (e.clientY >= b.top && e.clientY <= b.bottom) { to = +r.dataset.i; break; } }
+        drag.to = to;
+        clearMarks();
+        rows[drag.from].style.opacity = '.55';
+        const t = rows[to];
+        if (to !== drag.from) t.style.boxShadow = to < drag.from ? 'inset 0 4px 0 #6366f1' : 'inset 0 -4px 0 #6366f1';
+      });
+      const finish = (e, cancel) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const { from, to, h } = drag;
+        drag = null;
+        try { h.releasePointerCapture(e.pointerId); } catch (err) {}
+        clearMarks();
+        if (cancel || from === to) return;
+        const [it] = flowDraft.splice(from, 1);
+        flowDraft.splice(to, 0, it);
+        flowDirty = true;
+        renderFlowBuilder();
+      };
+      list.addEventListener('pointerup', (e) => finish(e, false));
+      list.addEventListener('pointercancel', (e) => finish(e, true));
+    }
+    // Linkes Formular: im Ablauf-Modus heisst der Hauptknopf «Zum Ablauf hinzufügen»
+    function updateFormMode() {
+      const flowMode = flowOpen && !editState;
+      document.getElementById('flow-mode-bar').classList.toggle('hidden', !flowMode);
+      const add = document.getElementById('btn-save-flow');
+      document.getElementById('btn-save-tpl').classList.toggle('hidden', flowMode);
+      document.getElementById('btn-start-session').classList.toggle('hidden', flowMode);
+      add.textContent = flowMode ? '➕ Zum Ablauf hinzufügen' : '💾 Speichern + in den Ablauf';
+      add.className = flowMode ? 'btn-primary px-6 py-3 text-base shadow-sm' : 'px-4 py-2.5 rounded-xl border border-indigo-300 bg-white text-indigo-700 text-sm font-semibold';
+    }
+    async function closeFlow() {
+      if (flowDirty && !(await askConfirm('Der Ablauf ist nicht gespeichert. Trotzdem schliessen?', 'Schliessen'))) return;
+      clearFlow();
     }
     function addToFlow(id) {
       const t = cachedTemplates.find(x => x.id === id);
       if (!t || t.type === 'flow') return;
       if (flowDraft.length >= FLOW_MAX) return toast('Ein Ablauf kann höchstens ' + FLOW_MAX + ' Vorlagen enthalten.');
       flowDraft.push({ ...stripMeta(t), tplId: id });
+      flowDirty = true;
       flowOpen = true;
       renderFlowBuilder();
       toast('Zum Ablauf hinzugefügt (Nr. ' + flowDraft.length + ')');
     }
-    function moveFlowItem(i, d) { const j = i + d; if (j < 0 || j >= flowDraft.length) return; [flowDraft[i], flowDraft[j]] = [flowDraft[j], flowDraft[i]]; renderFlowBuilder(); }
-    function removeFlowItem(i) { flowDraft.splice(i, 1); renderFlowBuilder(); }
-    function clearFlow() { if (editState && editState.kind !== 'template') cancelEdit(); flowDraft = []; flowDraftId = null; flowOpen = false; document.getElementById('flow-name').value = ''; renderFlowBuilder(); }
+    function moveFlowItem(i, d) { const j = i + d; if (j < 0 || j >= flowDraft.length) return; [flowDraft[i], flowDraft[j]] = [flowDraft[j], flowDraft[i]]; flowDirty = true; renderFlowBuilder(); }
+    function removeFlowItem(i) { flowDraft.splice(i, 1); flowDirty = true; renderFlowBuilder(); }
+    function clearFlow() { if (editState && editState.kind !== 'template') cancelEdit(); flowDraft = []; flowDraftId = null; flowOpen = false; flowDirty = false; document.getElementById('flow-name').value = ''; renderFlowBuilder(); }
     function loadFlow(t) {
       if (editState && editState.kind !== 'template') cancelEdit();
       flowOpen = true;
       try { flowDraft = JSON.parse(t.flowJson); } catch (e) { return toast('Dieser Ablauf konnte nicht gelesen werden.'); }
       flowDraftId = t.id;
+      flowDirty = false;
       document.getElementById('flow-name').value = t.question || '';
       renderFlowBuilder();
       document.getElementById('flow-box').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -1788,7 +1870,7 @@
       const doc = { type: 'flow', question: name, flowJson: json, createdAt: FV.serverTimestamp() };
       const col = teacherRef().collection('templates');
       const job = flowDraftId && !asCopy ? col.doc(flowDraftId).set(doc) : col.add(doc).then(ref => { flowDraftId = ref && ref.id ? ref.id : null; });
-      job.then(() => toast('Ablauf gespeichert')).catch(() => toast('Ablauf konnte nicht gespeichert werden.'));
+      job.then(() => { flowDirty = false; renderFlowBuilder(); toast('Ablauf gespeichert'); }).catch(() => toast('Ablauf konnte nicht gespeichert werden.'));
     }
 
     // Vorlagen → einzelne Schritte. Eine Schätzrunde wird zu einem Schritt pro Frage.
@@ -2671,9 +2753,9 @@
       if (on && IS_DEMO) demoReactToReturn(respId);
     }
 
-    function deleteResponse(respId) {
+    async function deleteResponse(respId) {
       if (!currentRoomCode) return;
-      if (!confirm('Diese Antwort löschen?')) return;
+      if (!(await askConfirm('Diese Antwort löschen?', 'Löschen', true))) return;
       if (currentSessionData && currentSessionData.spotlightKey && spotHash[respId] === currentSessionData.spotlightKey) clearSpotlight();
       const code = currentRoomCode;
       const cur = currentResponses.find(r => r.id === respId);
@@ -2913,13 +2995,13 @@
       window.scrollTo({ top: 0 });
     }
     async function endSessionFromList(code) {
-      if (!confirm(`Frage ${code} beenden? Die Antworten bleiben noch 30 Tage gespeichert.`)) return;
+      if (!(await askConfirm(`Frage ${code} beenden? Die Antworten bleiben noch 30 Tage gespeichert.`, 'Beenden'))) return;
       await sessionRef(code).update({ active: false }).catch(() => toast('Konnte nicht beendet werden.'));
       pushUndo('Beenden', () => sessionRef(code).update({ active: true }));
       if (localStorage.getItem('lightning_activeSession_' + currentUser.uid) === code) localStorage.removeItem('lightning_activeSession_' + currentUser.uid);
     }
     async function deleteSessionFromList(code) {
-      if (!confirm(`Frage ${code} mit allen Antworten jetzt löschen?`)) return;
+      if (!(await askConfirm(`Frage ${code} mit allen Antworten jetzt löschen?`, 'Löschen', true))) return;
       try {
         // Sicherung für «Rückgängig» (solange die App offen ist)
         const ss = await sessionRef(code).get();
@@ -3005,7 +3087,7 @@
 
     async function endSession() {
       if (!currentRoomCode) return;
-      if (!confirm('Session beenden? Die Antworten bleiben noch 30 Tage gespeichert und werden dann automatisch gelöscht. Exportiere sie vorher als CSV, wenn du sie brauchst.')) return;
+      if (!(await askConfirm('Session beenden? Die Antworten bleiben noch 30 Tage gespeichert und werden dann automatisch gelöscht. Exportiere sie vorher als CSV, wenn du sie brauchst.', 'Beenden'))) return;
       const code = currentRoomCode;
       await updateSession({ active: false });
       localStorage.removeItem('lightning_activeSession_' + currentUser.uid);
@@ -3055,6 +3137,7 @@
         const item = { ...form, tplId: id };
         const i = after ? flowDraft.indexOf(after) : -1;
         if (i < 0) flowDraft.push(item); else flowDraft.splice(i + 1, 0, item);
+        flowDirty = true;
         flowOpen = true;
         renderFlowBuilder();
         return true;
@@ -3068,10 +3151,10 @@
       if (!(await saveIntoFlow(form, null))) return;
       clearForm();
       selectType(currentQuestionType);
-      toast('Gespeichert und als Nr. ' + flowDraft.length + ' im Ablauf – Ablauf noch speichern');
+      toast('Als Nr. ' + flowDraft.length + ' zum Ablauf hinzugefügt – Ablauf noch speichern');
     }
-    function openNewFlow() {
-      if (flowDraft.length && !confirm('Den angezeigten Ablauf schliessen und einen neuen beginnen? Nicht gespeicherte Änderungen gehen verloren.')) return;
+    async function openNewFlow() {
+      if (flowDirty && !(await askConfirm('Den angezeigten Ablauf schliessen und einen neuen beginnen? Nicht gespeicherte Änderungen gehen verloren.', 'Neuer Ablauf'))) return;
       clearFlow();
       flowOpen = true;
       renderFlowBuilder();
@@ -3082,13 +3165,14 @@
       document.getElementById('edit-bar').classList.toggle('hidden', !on);
       document.getElementById('edit-actions').classList.toggle('hidden', !on);
       document.getElementById('normal-actions').classList.toggle('hidden', on);
-      if (!on) return;
+      if (!on) { updateFormMode(); return; }
+      updateFormMode();
       document.getElementById('edit-title').textContent = editState.kind === 'new' ? '➕ Neue Frage für den Ablauf' : (editState.kind === 'item' ? '✏️ Du bearbeitest eine Frage im Ablauf' : '✏️ Du bearbeitest eine gespeicherte Vorlage');
       document.getElementById('edit-hint').textContent = editState.kind === 'template' ? 'Die Änderung gilt auch in allen Abläufen, die diese Vorlage verwenden. Laufende Sitzungen bleiben unverändert.' : (editState.kind === 'new' ? 'Die Frage wird auch als Vorlage gespeichert. Vergiss nicht, den Ablauf zu speichern.' : 'Diese Frage gehört nur zum Ablauf. Vergiss nicht, den Ablauf zu speichern.');
       document.getElementById('edit-save').textContent = editState.kind === 'new' ? '💾 Speichern + in den Ablauf' : '💾 Änderungen speichern';
     }
-    function beginEdit(state, source) {
-      if (document.getElementById('input-question').value.trim() && !confirm('Das Formular wird überschrieben. Nicht gespeicherte Eingaben gehen verloren. Weiter?')) return;
+    async function beginEdit(state, source) {
+      if (document.getElementById('input-question').value.trim() && !(await askConfirm('Das Formular wird überschrieben. Nicht gespeicherte Eingaben gehen verloren. Weiter?', 'Weiter'))) return;
       editState = state;
       if (source) fillForm(source); else { clearForm(); selectType(currentQuestionType); }
       showEditBar();
@@ -3142,6 +3226,7 @@
       } else if (state.kind === 'item') {
         const i = flowDraft.indexOf(state.item);
         if (i < 0) flowDraft.push(form); else flowDraft[i] = form;
+        flowDirty = true;
         toast('Frage im Ablauf geändert – Ablauf noch speichern');
       } else {
         if (!(await saveIntoFlow(form, state.after))) return;
@@ -3207,8 +3292,8 @@
       fillForm(tpl);
     }
 
-    function deleteTemplate(id) {
-      if (!confirm('Vorlage löschen?')) return;
+    async function deleteTemplate(id) {
+      if (!(await askConfirm('Vorlage löschen?', 'Löschen', true))) return;
       teacherRef().collection('templates').doc(id).delete().catch(() => toast('Vorlage konnte nicht gelöscht werden.'));
     }
 
@@ -3545,9 +3630,9 @@
       }).catch(() => toast('Klasse konnte nicht gespeichert werden.'));
     }
 
-    function deleteClassList(id) {
+    async function deleteClassList(id) {
       const cls = cachedClasses[id];
-      if (!confirm(`Klasse ${cls ? cls.name : ''} löschen?`)) return;
+      if (!(await askConfirm(`Klasse ${cls ? cls.name : ''} löschen?`, 'Löschen', true))) return;
       teacherRef().collection('classes').doc(id).delete().catch(() => toast('Klasse konnte nicht gelöscht werden.'));
       if (editingClassId === id) resetClassForm();
     }
@@ -4223,6 +4308,33 @@
     }
 
     let toastTimer = null;
+    // Eigene Rückfrage statt des Browser-Fensters: der Browser kann dieses dauerhaft blockieren («Nicht mehr fragen»), dann wäre alles «Nein».
+    function askConfirm(msg, okLabel, danger) {
+      return new Promise(resolve => {
+        const m = document.getElementById('confirm-modal');
+        const ok = document.getElementById('confirm-ok');
+        const cancel = document.getElementById('confirm-cancel');
+        document.getElementById('confirm-text').textContent = msg;
+        ok.textContent = okLabel || 'OK';
+        ok.style.background = danger ? '#dc2626' : '#4f46e5';
+        const done = (v) => {
+          m.style.display = '';
+          m.classList.add('hidden');
+          ok.onclick = cancel.onclick = m.onclick = null;
+          document.removeEventListener('keydown', onKey, true);
+          resolve(v);
+        };
+        const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); done(false); } };
+        ok.onclick = () => done(true);
+        cancel.onclick = () => done(false);
+        m.onclick = (e) => { if (e.target === m) done(false); };
+        document.addEventListener('keydown', onKey, true);
+        m.classList.remove('hidden');
+        m.style.display = 'flex';
+        cancel.focus();
+      });
+    }
+
     function toast(msg, actionLabel, action) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -4539,7 +4651,7 @@
         var classes={},templates=[];
         var cs=await teacherRef().collection('classes').get(); cs.forEach(function(d){classes[d.id]=d.data();});
         var ts=await teacherRef().collection('templates').get(); ts.forEach(function(d){templates.push(Object.assign({id:d.id},d.data()));});
-        var payload={app:'lightning',appVersion:'3.8',exportedAt:new Date().toISOString(),account:currentUser.email,classes:classes,templates:templates};
+        var payload={app:'lightning',appVersion:'3.9',exportedAt:new Date().toISOString(),account:currentUser.email,classes:classes,templates:templates};
         var blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
         var d=new Date();
         return {blob:blob,name:'lightning-backup-'+d.toISOString().slice(0,10)+'.json',info:Object.keys(classes).length+' Klassen, '+templates.length+' Vorlagen'};
@@ -4548,7 +4660,7 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 
-function openAppFeedback(){var q=new URLSearchParams({app:'lightning',version:'3.8',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
+function openAppFeedback(){var q=new URLSearchParams({app:'lightning',version:'3.9',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
 
 /* ===== Zurück-Geste (Handy): ein Schritt zurück statt App schliessen ===== */
 (function(){
