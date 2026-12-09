@@ -384,6 +384,7 @@
                 <select id="flow-select" onchange="selectFlow(this.value)" aria-label="Ablauf wählen" class="rounded-lg border border-slate-300 px-2 py-2 text-sm bg-white" style="flex:1;min-width:0"></select>
                 <button type="button" onclick="newFlow()" class="text-sm px-3 py-2 rounded-lg border border-indigo-300 bg-white text-indigo-700 font-semibold" style="white-space:nowrap">＋ Neu</button>
               </div>
+              <button type="button" onclick="openFlowImport()" class="text-xs font-semibold text-indigo-700 hover:underline" style="margin:0 0 8px">📥 Ablauf importieren (Datei oder Text)</button>
               <div id="flow-box" class="space-y-2 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-3 mb-3">
                 <div class="text-xs font-bold uppercase tracking-wider text-indigo-700">▶ Ablauf <span id="flow-dirty" class="hidden" style="color:#b45309;text-transform:none;letter-spacing:0;font-weight:600">● nicht gespeichert</span></div>
                 <input type="text" id="flow-name" oninput="flowDirty=true;document.getElementById('flow-dirty').classList.remove('hidden')" maxlength="100" placeholder="Titel, z. B. Einstieg 1. Weltkrieg" aria-label="Titel des Ablaufs" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white font-semibold" />
@@ -668,6 +669,29 @@
       <div style="display:flex;justify-content:flex-end;gap:8px">
         <button type="button" id="confirm-cancel" style="padding:9px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:14px;font-weight:500">Abbrechen</button>
         <button type="button" id="confirm-ok" style="padding:9px 16px;border-radius:12px;border:0;color:#fff;font-size:14px;font-weight:600"></button>
+      </div>
+    </div>
+  </div>
+  <div id="flow-import-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="flow-import-h" style="position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.5);align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto">
+    <div style="background:#fff;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);max-width:44rem;width:100%;padding:20px;margin:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div id="flow-import-h" style="font-size:18px;font-weight:700;color:#0f172a">📥 Ablauf importieren</div>
+        <button type="button" onclick="closeFlowImport()" aria-label="Schliessen" style="border:0;background:none;font-size:18px;color:#64748b">✕</button>
+      </div>
+      <p style="font-size:13px;color:#475569;margin:0 0 10px">Füge den Text ein oder lade eine Datei (.txt, .csv, .md, .json) hoch. Das Format wird automatisch erkannt: eine Zeile pro Frage, Teile mit «|» getrennt.</p>
+      <details style="border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px;padding:10px 12px;margin-bottom:12px">
+        <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#312e81">Format &amp; Prompt für die KI (zum Kopieren)</summary>
+        <p style="font-size:12px;color:#312e81;margin:8px 0">Kopiere diesen Prompt in deine KI und ergänze oben Thema, Niveau und Anzahl Fragen. Die Antwort fügst du hier ein.</p>
+        <textarea id="flow-import-prompt" readonly rows="12" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;border:1px solid #c7d2fe;border-radius:10px;padding:8px;background:#fff"></textarea>
+        <button type="button" onclick="copyImportPrompt()" style="margin-top:8px;padding:8px 14px;border-radius:10px;border:1px solid #6366f1;background:#fff;color:#4338ca;font-size:13px;font-weight:600">📋 Prompt kopieren</button>
+      </details>
+      <input type="file" id="flow-import-file" accept=".txt,.csv,.md,.json,text/plain,text/csv,application/json" style="font-size:13px;margin-bottom:8px;max-width:100%" />
+      <textarea id="flow-import-text" rows="8" placeholder="Ablauf: Einstieg Erster Weltkrieg&#10;tf | Im Indischen Ozean gab es 2004 kein Frühwarnsystem. | richtig | Erklärung: Erst ab 2006.&#10;mc | Wann begann der Erste Weltkrieg? | *1914 | 1918 | 1939" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid #cbd5e1;border-radius:10px;padding:8px"></textarea>
+      <input type="text" id="flow-import-title" maxlength="100" placeholder="Titel des Ablaufs" aria-label="Titel des Ablaufs" style="width:100%;margin-top:8px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;font-size:14px;font-weight:600" />
+      <div id="flow-import-preview" style="margin-top:10px;font-size:13px"></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+        <button type="button" onclick="closeFlowImport()" style="padding:9px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:14px;font-weight:500">Abbrechen</button>
+        <button type="button" id="flow-import-ok" onclick="runFlowImport()" style="padding:9px 16px;border-radius:12px;border:0;background:#4f46e5;color:#fff;font-size:14px;font-weight:600">Importieren</button>
       </div>
     </div>
   </div>
@@ -3647,6 +3671,245 @@
       go.disabled = false;
     }
 
+
+    // ---------- Ablauf importieren (Text oder Datei) ----------
+    const IMPORT_TYPE_ALIASES = {
+      text: 'text', kurzantwort: 'text', kurz: 'text', antwort: 'text',
+      mc: 'mc', 'multiple choice': 'mc', multiplechoice: 'mc', auswahl: 'mc', mehrfachauswahl: 'mc',
+      ampel: 'ampel',
+      fix: 'fix', 'satz-korrektur': 'fix', satzkorrektur: 'fix', korrektur: 'fix',
+      order: 'order', reihenfolge: 'order', sortieren: 'order',
+      tf: 'tf', 'richtig/falsch': 'tf', 'richtig-falsch': 'tf', richtigfalsch: 'tf', 'wahr/falsch': 'tf', rf: 'tf',
+      cloud: 'cloud', wortwolke: 'cloud',
+      number: 'number', zahl: 'number', 'zahl/schätzung': 'number', schätzung: 'number', schaetzung: 'number',
+      gap: 'gap', lückentext: 'gap', lueckentext: 'gap', lücken: 'gap',
+      match: 'match', zuordnen: 'match', zuordnung: 'match',
+      rate: 'rate', selbsteinschätzung: 'rate', selbsteinschaetzung: 'rate'
+    };
+    const IMPORT_PROMPT = `Erstelle mir einen Ablauf mit Live-Fragen für den Unterricht (App «Lightning»).
+Thema: [THEMA]
+Klasse/Niveau: [z. B. 8. Klasse, Niveau A]
+Anzahl Fragen: [z. B. 6]
+
+Gib NUR den fertigen Text in einem Codeblock aus, ohne weitere Erklärungen.
+
+FORMAT
+- Erste Zeile: Ablauf: Titel des Ablaufs
+- Danach genau eine Zeile pro Frage. Die Teile einer Zeile sind mit « | » getrennt.
+- Jede Zeile beginnt mit dem Fragetyp, dann folgt die Frage, dann die Angaben des Typs.
+- Optional am Ende einer Zeile: | Erklärung: ein kurzer Satz, der zusammen mit der Lösung gezeigt wird.
+- Keine Nummerierung, keine Zeilenumbrüche innerhalb einer Zeile, nur diese Fragetypen.
+
+FRAGETYPEN
+text | Frage | Musterlösung 1 | Musterlösung 2 (optional, mehrere richtige Antworten möglich)
+mc | Frage | *richtige Antwort | falsche Antwort | falsche Antwort   (richtige mit * markieren; mehrere * = Mehrfachauswahl; 2–8 Optionen)
+tf | Aussage | richtig   (oder: falsch)
+ampel | Frage   (Verständnis-Ampel, keine Lösung)
+fix | Auftrag | fehlerhafter Satz | korrigierter Satz
+order | Auftrag | Element 1 | Element 2 | Element 3   (in der RICHTIGEN Reihenfolge, 3–10 Elemente)
+cloud | Frage | 3   (Begriffe pro Schüler: 1, 2, 3 oder 5; Angabe optional)
+number | Frage | richtige Zahl | Toleranz (optional) | Einheit (optional)
+gap | Auftrag | Satz mit [Lösung] in eckigen Klammern   (1–8 Lücken; Alternativen mit / trennen, z. B. [has/have])
+match | Auftrag | links = rechts | links = rechts | links = rechts   (2–8 Paare; die rechten Seiten müssen alle verschieden sein)
+rate | Titel | Thema 1 | Thema 2 | Thema 3   (Selbsteinschätzung, 1–8 Themen)
+
+BEISPIEL
+Ablauf: Einstieg Erster Weltkrieg
+tf | Im Indischen Ozean gab es 2004 noch kein Tsunami-Frühwarnsystem. | richtig | Erklärung: Ein Frühwarnsystem gab es erst ab 2006.
+mc | Wann begann der Erste Weltkrieg? | *1914 | 1918 | 1939 | Erklärung: Die Schüsse von Sarajevo lösten ihn im Sommer 1914 aus.
+number | In welchem Jahr endete der Erste Weltkrieg? | 1918 | 0 | Jahr
+order | Bringe die Ereignisse in die richtige Reihenfolge. | Attentat von Sarajevo | Kriegserklärungen | Schützengräben | Waffenstillstand
+match | Ordne die Hauptstädte zu. | Frankreich = Paris | Deutschland = Berlin | Österreich-Ungarn = Wien
+fix | Korrigiere den Satz. | Der Krieg began im Jahr 1914 und dauerte vier Jahr. | Der Krieg begann im Jahr 1914 und dauerte vier Jahre.
+gap | Setze die Wörter ein. | Der Krieg dauerte von [1914] bis [1918].
+cloud | Was fällt dir zum Ersten Weltkrieg ein? | 3
+ampel | Wie sicher fühlst du dich beim Thema?`;
+    let importState = { title: '', items: [] };
+    let importTitleTouched = false;
+
+    function importTypeOf(tok) {
+      const k = String(tok || '').toLowerCase().replace(/[«»“”"']/g, '').trim();
+      return IMPORT_TYPE_ALIASES[k] || null;
+    }
+    const importTrue = (v) => /^(true|richtig|wahr|r|ja|1|✅|✓)$/i.test(String(v).trim());
+    const importFalse = (v) => /^(false|falsch|f|nein|0|❌|✗)$/i.test(String(v).trim());
+    const EXPLAIN_RE = /^(erkl[äa]rung|erkl\.?|explanation)\s*[:：]\s*([\s\S]*)$/i;
+
+    // Eine Zeile «typ | frage | …» → Vorlage (oder Fehlertext)
+    function importParseLine(line) {
+      let l = line.replace(/^\s*(?:[-*•]\s+|\d+\s*[.)]\s+)/, '');
+      const parts = l.split('|').map(x => x.trim());
+      const type = importTypeOf(parts[0]);
+      if (!type) return { err: 'Fragetyp «' + parts[0].slice(0, 30) + '» nicht erkannt (erlaubt: text, mc, tf, ampel, fix, order, cloud, number, gap, match, rate)' };
+      let explain = '';
+      const rest = [];
+      parts.slice(2).forEach(p => { const m = p.match(EXPLAIN_RE); if (m) explain = m[2].trim(); else if (p !== '') rest.push(p); });
+      const t = { type, question: parts[1] || '', options: [], initialText: '', solution: {} };
+      if (type === 'text') { if (rest.length) t.solution.accepted = rest; }
+      else if (type === 'mc') {
+        const corr = [];
+        t.options = rest.map(o => { const m = o.match(/^(?:\*|✓|✔)\s*(.*)$/); if (m) { corr.push(m[1]); return m[1]; } return o; });
+        t.multi = corr.length > 1;
+        if (corr.length) t.solution.mcCorrect = corr;
+      }
+      else if (type === 'fix') { t.initialText = rest[0] || ''; if (rest.length > 1) t.solution.accepted = rest.slice(1); }
+      else if (type === 'order') { t.options = rest; }
+      else if (type === 'tf') { if (rest[0] && importTrue(rest[0])) t.solution.tf = 'true'; else if (rest[0] && importFalse(rest[0])) t.solution.tf = 'false'; else if (rest[0]) return { err: 'Bei tf muss «richtig» oder «falsch» stehen (steht: «' + rest[0].slice(0, 20) + '»)' }; }
+      else if (type === 'cloud') { t.maxTerms = Number(rest[0]) || 3; }
+      else if (type === 'number') {
+        const n = parseNum(rest[0]); if (rest[0] && (n === null || Number.isNaN(n))) return { err: 'Die richtige Zahl «' + rest[0].slice(0, 20) + '» ist keine Zahl' };
+        if (n !== null && !Number.isNaN(n)) t.solution.num = n;
+        if (rest[1]) { const tol = parseNum(rest[1]); if (tol !== null && !Number.isNaN(tol) && tol) t.solution.tol = Math.abs(tol); }
+        t.unit = rest[2] || '';
+      }
+      else if (type === 'gap') { t.gapSource = rest[0] || ''; }
+      else if (type === 'match') { t.matchSource = rest.join('\n'); }
+      else if (type === 'rate') { t.initialText = rest.join('\n'); }
+      if (explain) t.solution.explain = explain.slice(0, 400);
+      return { t };
+    }
+    function importJsonItem(o) {
+      const type = importTypeOf(o.type || o.typ || 'text') || 'text';
+      const options = [].concat(o.options || o.optionen || []).map(String);
+      const raw = o.correct != null ? o.correct : (o.loesung != null ? o.loesung : (o['lösung'] != null ? o['lösung'] : o.solution));
+      const corr = raw != null ? [].concat(raw) : [];
+      const sol = {};
+      if (type === 'mc' && corr.length) sol.mcCorrect = corr.map(c => typeof c === 'number' ? options[c] : String(c)).filter(Boolean);
+      if (type === 'tf' && raw != null) sol.tf = importTrue(String(corr[0])) ? 'true' : 'false';
+      if (type === 'number' && raw != null) { const n = parseNum(corr[0]); if (n !== null && !Number.isNaN(n)) sol.num = n; if (o.tolerance != null || o.toleranz != null) sol.tol = Math.abs(parseNum(o.tolerance != null ? o.tolerance : o.toleranz) || 0); }
+      if ((type === 'text' || type === 'fix') && raw != null) sol.accepted = corr.map(String);
+      const ex = o.explanation || o.erklaerung || o['erklärung'];
+      if (ex) sol.explain = String(ex).slice(0, 400);
+      const t = { type, question: String(o.question || o.frage || o.prompt || o.aufgabe || ''), options: type === 'order' || type === 'mc' ? options : [], initialText: String(o.initialText || ''), multi: !!o.multi || sol.mcCorrect && sol.mcCorrect.length > 1, maxTerms: o.maxTerms, unit: String(o.unit || o.einheit || ''), solution: sol };
+      if (type === 'fix') t.initialText = String(o.initialText || o.satz || '');
+      if (type === 'gap') t.gapSource = String(o.gapSource || o.text || o.satz || '');
+      if (type === 'match') t.matchSource = Array.isArray(o.pairs || o.paare) ? (o.pairs || o.paare).map(p => Array.isArray(p) ? p.join(' = ') : String(p)).join('\n') : String(o.matchSource || '');
+      if (type === 'rate') t.initialText = [].concat(o.topics || o.themen || o.initialText || []).join('\n');
+      return t;
+    }
+    // Text → { title, items: [{ no, t, form, err }] }
+    function parseFlowImport(raw) {
+      const text = String(raw || '').replace(/^﻿/, '').trim();
+      const out = { title: '', items: [] };
+      if (!text) return out;
+      let list = [];
+      if (/^[\[{]/.test(text)) {
+        try {
+          const j = JSON.parse(text);
+          const arr = Array.isArray(j) ? j : (j.fragen || j.questions || j.items || j.steps || [j]);
+          out.title = Array.isArray(j) ? '' : String(j.titel || j.title || j.ablauf || j.name || '');
+          list = arr.map((o, i) => ({ no: i + 1, res: { t: importJsonItem(o || {}) } }));
+        } catch (e) { out.items.push({ no: 1, err: 'JSON konnte nicht gelesen werden' }); return out; }
+      } else {
+        text.split(/\r?\n/).forEach((line, i) => {
+          const l = line.trim();
+          if (!l || l.startsWith('```') || l.startsWith('#') || l.startsWith('//')) return;
+          const m = l.match(/^(?:ablauf|titel|title|name)\s*[:：]\s*(.+)$/i);
+          if (m && !l.includes('|')) { out.title = m[1].trim(); return; }
+          list.push({ no: i + 1, res: importParseLine(l) });
+        });
+      }
+      list.forEach(({ no, res }) => {
+        if (res.err) return out.items.push({ no, err: res.err });
+        const form = importToForm(res.t);
+        const err = formError(form);
+        out.items.push(err ? { no, t: res.t, err: err.replace(/^Bitte /, '') } : { no, t: res.t, form });
+      });
+      return out;
+    }
+    // Gleiche Form wie collectFormData(), aber ohne das Formular zu berühren
+    function importToForm(t) {
+      const type = TYPES.includes(t.type) && t.type !== 'round' ? t.type : 'text';
+      const sol = t.solution || {};
+      const f = { type, question: String(t.question || '').trim(), options: [], initialText: '', solution: {}, image: '' };
+      if (type === 'mc') {
+        f.options = (t.options || []).map(x => String(x).trim()).filter(Boolean).slice(0, 8);
+        f.multi = !!t.multi;
+        const c = (sol.mcCorrect || []).filter(x => f.options.includes(x));
+        if (c.length) f.solution.mcCorrect = f.multi ? c : c.slice(0, 1);
+      } else if (type === 'fix') { f.initialText = String(t.initialText || '').trim(); }
+      else if (type === 'order') { f.options = (t.options || []).map(x => String(x).trim()).filter(Boolean).slice(0, 10); f.solution.order = f.options; }
+      else if (type === 'tf') { if (sol.tf === 'true' || sol.tf === 'false') f.solution.tf = sol.tf; }
+      else if (type === 'cloud') { f.maxTerms = [1, 2, 3, 5].includes(Number(t.maxTerms)) ? Number(t.maxTerms) : 3; }
+      else if (type === 'number') { f.unit = String(t.unit || '').trim(); if (typeof sol.num === 'number') f.solution.num = sol.num; if (sol.tol) f.solution.tol = sol.tol; }
+      else if (type === 'gap') { const raw = String(t.gapSource || '').trim(); const pg = parseGapSource(raw); f.gapSource = raw; f.initialText = pg.initial; f.gapCount = pg.gaps.length; if (pg.gaps.length) f.solution.gaps = pg.gaps; }
+      else if (type === 'match') { const raw = String(t.matchSource || '').trim(); const pairs = parseMatchSource(raw); f.matchSource = raw; f.pairs = pairs; f.initialText = pairs.map(x => x[0]).join('\n'); f.options = pairs.map(x => x[1]); if (pairs.length) f.solution.match = pairs.map(x => x[1]); }
+      else if (type === 'rate') { f.initialText = String(t.initialText || '').split('\n').map(x => x.trim().replace(/\|/g, '/')).filter(Boolean).join('\n'); }
+      if ((type === 'text' || type === 'fix') && Array.isArray(sol.accepted)) { const acc = sol.accepted.map(x => String(x).trim()).filter(Boolean).slice(0, 10); if (acc.length) f.solution.accepted = acc; }
+      if (sol.explain) f.solution.explain = String(sol.explain).trim().slice(0, 400);
+      return f;
+    }
+    function openFlowImport() {
+      document.getElementById('flow-import-prompt').value = IMPORT_PROMPT;
+      importTitleTouched = false;
+      document.getElementById('flow-import-text').value = '';
+      document.getElementById('flow-import-title').value = '';
+      document.getElementById('flow-import-file').value = '';
+      refreshFlowImport();
+      const m = document.getElementById('flow-import-modal');
+      m.classList.remove('hidden'); m.style.display = 'flex';
+      document.addEventListener('keydown', importKey, true);
+    }
+    function importKey(e) { if (e.key === 'Escape') { e.preventDefault(); closeFlowImport(); } }
+    function closeFlowImport() {
+      const m = document.getElementById('flow-import-modal');
+      m.style.display = ''; m.classList.add('hidden');
+      document.removeEventListener('keydown', importKey, true);
+    }
+    async function copyImportPrompt() {
+      const ta = document.getElementById('flow-import-prompt');
+      try { await navigator.clipboard.writeText(IMPORT_PROMPT); toast('Prompt kopiert'); }
+      catch (e) { ta.focus(); ta.select(); try { document.execCommand('copy'); toast('Prompt kopiert'); } catch (e2) { toast('Bitte den Text markieren und selbst kopieren.'); } }
+    }
+    let importTimer = null;
+    function refreshFlowImport() {
+      const raw = document.getElementById('flow-import-text').value;
+      const res = parseFlowImport(raw);
+      importState = res;
+      const tEl = document.getElementById('flow-import-title');
+      if (!importTitleTouched) tEl.value = res.title;
+      const ok = res.items.filter(i => !i.err), bad = res.items.filter(i => i.err);
+      const box = document.getElementById('flow-import-preview');
+      if (!raw.trim()) box.innerHTML = '<span style="color:#64748b">Noch nichts eingefügt.</span>';
+      else box.innerHTML = `<div style="font-weight:700;color:${ok.length ? '#047857' : '#b91c1c'};margin-bottom:6px">${ok.length} Frage${ok.length === 1 ? '' : 'n'} erkannt${bad.length ? ' · ' + bad.length + ' unklar (werden übersprungen)' : ''}</div>`
+        + res.items.map((i, n) => i.err
+          ? `<div style="color:#b91c1c;padding:3px 0">⚠ Zeile ${i.no}: ${escapeHTML(i.err)}</div>`
+          : `<div style="padding:3px 0;color:#0f172a"><span style="color:#047857">✓</span> <b>${ok.indexOf(i) + 1}.</b> <span style="font-size:10px;font-weight:700;color:#4f46e5;text-transform:uppercase">${escapeHTML(TYPE_LABELS[i.form.type])}</span> ${escapeHTML(i.form.question.slice(0, 90))}${i.form.solution.explain ? ' <span style="color:#64748b">· mit Erklärung</span>' : ''}</div>`).join('');
+      const btn = document.getElementById('flow-import-ok');
+      btn.disabled = !ok.length;
+      btn.style.opacity = ok.length ? '1' : '.5';
+      btn.textContent = ok.length ? ok.length + ' Frage' + (ok.length === 1 ? '' : 'n') + ' importieren' : 'Importieren';
+    }
+    async function runFlowImport() {
+      const ok = importState.items.filter(i => !i.err);
+      if (!ok.length) return;
+      const name = document.getElementById('flow-import-title').value.trim();
+      if (!name) { document.getElementById('flow-import-title').focus(); return toast('Bitte gib dem Ablauf einen Titel.'); }
+      if (ok.length > FLOW_MAX) return toast('Ein Ablauf kann höchstens ' + FLOW_MAX + ' Fragen enthalten.');
+      const json = JSON.stringify(ok.map(i => i.form));
+      if (json.length > 900000) return toast('Der Ablauf ist zu gross zum Speichern.');
+      if (flowDirty && !(await askConfirm('Der angezeigte Ablauf ist nicht gespeichert. Trotzdem importieren? Nicht gespeicherte Änderungen gehen verloren.', 'Importieren'))) return;
+      try {
+        const ref = await teacherRef().collection('templates').add({ type: 'flow', question: name, flowJson: json, createdAt: FV.serverTimestamp() });
+        closeFlowImport();
+        loadFlow({ id: ref.id, question: name, flowJson: json });
+        toast('Ablauf «' + name + '» mit ' + ok.length + ' Fragen importiert');
+      } catch (e) { toast('Ablauf konnte nicht gespeichert werden.'); }
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      const ta = document.getElementById('flow-import-text'), ti = document.getElementById('flow-import-title'), fi = document.getElementById('flow-import-file');
+      if (!ta) return;
+      ta.addEventListener('input', () => { clearTimeout(importTimer); importTimer = setTimeout(refreshFlowImport, 200); });
+      ti.addEventListener('input', () => { importTitleTouched = true; });
+      fi.addEventListener('change', async () => {
+        const f = fi.files && fi.files[0];
+        if (!f) return;
+        if (f.size > 1000000) return toast('Die Datei ist zu gross (max. 1 MB).');
+        try { ta.value = await f.text(); importTitleTouched = false; refreshFlowImport(); }
+        catch (e) { toast('Die Datei konnte nicht gelesen werden.'); }
+      });
+    });
+
     function openImportModal() { document.getElementById('import-modal').classList.remove('hidden'); }
     function closeImportModal() { document.getElementById('import-modal').classList.add('hidden'); }
 
@@ -4762,7 +5025,7 @@
         var classes={},templates=[];
         var cs=await teacherRef().collection('classes').get(); cs.forEach(function(d){classes[d.id]=d.data();});
         var ts=await teacherRef().collection('templates').get(); ts.forEach(function(d){templates.push(Object.assign({id:d.id},d.data()));});
-        var payload={app:'lightning',appVersion:'3.12',exportedAt:new Date().toISOString(),account:currentUser.email,classes:classes,templates:templates};
+        var payload={app:'lightning',appVersion:'3.13',exportedAt:new Date().toISOString(),account:currentUser.email,classes:classes,templates:templates};
         var blob=new Blob([JSON.stringify(payload)],{type:'application/json'});
         var d=new Date();
         return {blob:blob,name:'lightning-backup-'+d.toISOString().slice(0,10)+'.json',info:Object.keys(classes).length+' Klassen, '+templates.length+' Vorlagen'};
@@ -4771,7 +5034,7 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
 })();
 
-function openAppFeedback(){var q=new URLSearchParams({app:'lightning',version:'3.12',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
+function openAppFeedback(){var q=new URLSearchParams({app:'lightning',version:'3.13',geraet:(navigator.userAgent||'').slice(0,120)});window.open('https://tally.so/r/GeR9re?'+q.toString(),'_blank','noopener');}
 
 /* ===== Zurück-Geste (Handy): ein Schritt zurück statt App schliessen ===== */
 (function(){

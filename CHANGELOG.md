@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 3.13 – 09.12.2026
+- Neu: «📥 Ablauf importieren» bei den Abläufen. Text einfügen oder Datei (.txt, .csv, .md, .json) hochladen: eine Zeile pro Frage (`typ | Frage | Antworten | Erklärung: …`), erste Zeile `Ablauf: Titel`. Das Format wird automatisch erkannt (auch JSON). Vorschau zeigt, welche Fragen erkannt wurden und welche Zeilen unklar sind. Im Fenster steht ein fertiger Prompt zum Kopieren für deine KI, der alle Fragetypen mit Beispielen beschreibt (Schätzrunde ist nicht Teil des Imports)
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.12 – 09.12.2026
 - Neu: Rechts zwei Reiter «▶ Abläufe» und «📚 Einzelfragen». Bei den Abläufen wählst du oben per Auswahlliste, welcher Ablauf angezeigt wird (nur dieser ist offen, mit Titel und Fragen). «＋ Neu» beginnt einen neuen Ablauf, «🗑 Ablauf löschen» löscht ihn
 - Neu: Links nach dem Erstellen einer Frage entweder «⚡ Live-Session starten» (gleich projizieren) oder «➕ Zum Ablauf hinzufügen». Dann fragt ein Fenster, zu welchem Ablauf (offener, gespeicherter oder neuer mit Titel). Die Frage kommt ganz unten dazu, der Ablauf wird gleich gespeichert. Gleiches bei «＋ Ablauf» in den Einzelfragen
