@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 3.17 – 11.12.2026
+- Neu: «📋 KI-Import» (links) und «📥 Ablauf importieren» (rechts) öffnen dasselbe Fenster. Mehrere Fragen werden mit «Als Ablauf speichern» direkt zu einem Ablauf; eine einzelne Frage lässt sich auch ins Formular laden
+- Neu: «✨ Mit KI erstellen»: Vorschläge mit «▶ Als Ablauf speichern» übernehmen (inkl. Lösung und Erklärung)
+- Neu: Lösungen ausserhalb der Fragezeile («Lösung: …» darunter, Lösungsteil am Schluss mit Nummern, eigene Lösungs-Zeilen) werden in die passende Frage eingebaut, es entsteht keine eigene Folie
+- Neu: Die Vorschau zeigt pro Frage die Lösung oder «⚠ Lösung fehlt»
+- Besser: Die KI muss jede Lösung in der Frage liefern; fehlt beim Ablauf eine, wird einmal nachgefragt
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.16 – 09.12.2026
 - Neu: «Deine Fragen» ist einklappbar und zeigt oben die Zahl der laufenden Fragen (Zustand wird gemerkt)
 - Neu: «Alle beenden» und «Ältere beenden» (laufende Fragen, die nicht von heute sind), jeweils mit Rückfrage und «Rückgängig»

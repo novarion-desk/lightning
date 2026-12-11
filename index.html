@@ -100,7 +100,7 @@
               <button type="button" onclick="clearForm()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">
                 ↺ Leeren
               </button>
-              <button type="button" onclick="openImportModal()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">
+              <button type="button" onclick="openFlowImport()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">
                 📋 KI-Import
               </button>
               <button type="button" onclick="openAiModal()" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-lg font-semibold">
@@ -713,10 +713,10 @@
   <div id="flow-import-modal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="flow-import-h" style="position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.5);align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto">
     <div style="background:#fff;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.25);max-width:44rem;width:100%;padding:20px;margin:auto">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <div id="flow-import-h" style="font-size:18px;font-weight:700;color:#0f172a">📥 Ablauf importieren</div>
+        <div id="flow-import-h" style="font-size:18px;font-weight:700;color:#0f172a">📥 Fragen importieren</div>
         <button type="button" onclick="closeFlowImport()" aria-label="Schliessen" style="border:0;background:none;font-size:18px;color:#64748b">✕</button>
       </div>
-      <p style="font-size:13px;color:#475569;margin:0 0 10px">Füge den Text ein oder lade eine Datei (.txt, .csv, .md, .json) hoch. Das Format wird automatisch erkannt: eine Zeile pro Frage, Teile mit «|» getrennt.</p>
+      <p style="font-size:13px;color:#475569;margin:0 0 10px">Füge den Text ein oder lade eine Datei (.txt, .csv, .md, .json) hoch. Das Format wird automatisch erkannt: eine Zeile pro Frage, Teile mit «|» getrennt. Lösungen dürfen in der Zeile stehen, direkt darunter («Lösung: …») oder gesammelt am Schluss («Lösungen», dann «1. …») – sie werden in die passende Frage eingebaut.</p>
       <details style="border:1px solid #c7d2fe;background:#eef2ff;border-radius:12px;padding:10px 12px;margin-bottom:12px">
         <summary style="cursor:pointer;font-size:13px;font-weight:700;color:#312e81">Format &amp; Prompt für die KI (zum Kopieren)</summary>
         <p style="font-size:12px;color:#312e81;margin:8px 0">Kopiere diesen Prompt in deine KI und ergänze oben Thema, Niveau und Anzahl Fragen. Die Antwort fügst du hier ein.</p>
@@ -727,9 +727,10 @@
       <textarea id="flow-import-text" rows="8" placeholder="Ablauf: Einstieg Erster Weltkrieg&#10;tf | Im Indischen Ozean gab es 2004 kein Frühwarnsystem. | richtig | Erklärung: Erst ab 2006.&#10;mc | Wann begann der Erste Weltkrieg? | *1914 | 1918 | 1939" style="width:100%;font-family:ui-monospace,Menlo,monospace;font-size:12px;border:1px solid #cbd5e1;border-radius:10px;padding:8px"></textarea>
       <input type="text" id="flow-import-title" maxlength="100" placeholder="Titel des Ablaufs" aria-label="Titel des Ablaufs" style="width:100%;margin-top:8px;border:1px solid #cbd5e1;border-radius:10px;padding:9px 10px;font-size:14px;font-weight:600" />
       <div id="flow-import-preview" style="margin-top:10px;font-size:13px"></div>
-      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:14px">
         <button type="button" onclick="closeFlowImport()" style="padding:9px 16px;border-radius:12px;border:1px solid #cbd5e1;background:#fff;color:#334155;font-size:14px;font-weight:500">Abbrechen</button>
-        <button type="button" id="flow-import-ok" onclick="runFlowImport()" style="padding:9px 16px;border-radius:12px;border:0;background:#4f46e5;color:#fff;font-size:14px;font-weight:600">Importieren</button>
+        <button type="button" id="flow-import-form" onclick="importIntoForm()" style="display:none;padding:9px 16px;border-radius:12px;border:1px solid #6366f1;background:#fff;color:#4338ca;font-size:14px;font-weight:600">In Formular laden</button>
+        <button type="button" id="flow-import-ok" onclick="runFlowImport()" style="padding:9px 16px;border-radius:12px;border:0;background:#4f46e5;color:#fff;font-size:14px;font-weight:600">Als Ablauf speichern</button>
       </div>
     </div>
   </div>
@@ -843,21 +844,6 @@
     </div>
   </div>
 
-  <div id="import-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg text-slate-900">KI-Schnellimport</h3>
-        <button onclick="closeImportModal()" class="text-slate-400 hover:text-slate-700">✕</button>
-      </div>
-      <p class="text-xs text-slate-600">Füge eine Frage direkt im Format <code>Typ | Frage | Option 1 | Option 2 ...</code> oder als JSON ein. Typen: <code>text</code>, <code>mc</code>, <code>ampel</code>, <code>fix</code>, <code>order</code>, <code>tf</code>, <code>cloud</code>, <code>number</code>.<br>Richtige MC-Antwort mit <code>*</code> markieren (<code>*since 2022</code>). Beispiele: <code>tf | Bern ist die Hauptstadt. | richtig</code> · <code>number | Gründung der Eidgenossenschaft? | 1291</code> · <code>cloud | Was fällt dir zu Ferien ein? | 3</code> · <code>text | Frage | Musterlösung</code></p>
-      <textarea id="import-raw-text" rows="5" placeholder='mc | Welches Signalwort passt zum Present Perfect? | yesterday | since 2022 | last week | ago' class="w-full font-mono text-xs rounded-xl border border-slate-300 p-3"></textarea>
-      <div class="flex justify-end gap-2">
-        <button onclick="closeImportModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-sm">Abbrechen</button>
-        <button onclick="processQuickImport()" class="btn-primary px-4 py-2 text-sm">In Formular laden</button>
-      </div>
-    </div>
-  </div>
-
   <!-- MODAL: MIT KI ERSTELLEN (nur Lehrperson, eigener API-Schlüssel aus dem Konto) -->
   <div id="settings-modal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 space-y-3 shadow-xl">
@@ -915,7 +901,7 @@
         </div>
         <p class="text-[11px] text-slate-500">Die KI überarbeitet die ganze Liste. Du kannst beliebig oft nachbessern.</p>
       </div>
-      <div id="ai-saveall" class="hidden flex justify-end"><button onclick="saveAllAiAsTemplates()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">Alle als Vorlagen speichern</button></div>
+      <div id="ai-saveall" class="hidden flex flex-wrap justify-end gap-2"><button type="button" onclick="aiAsFlow()" class="text-xs btn-primary px-3 py-1.5">▶ Als Ablauf speichern</button><button onclick="saveAllAiAsTemplates()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">Alle als Vorlagen speichern</button></div>
     </div>
   </div>
 
@@ -3743,6 +3729,8 @@
       if (type === 'number' && obj.correct != null) { const n = parseNum(obj.correct); if (n !== null && !Number.isNaN(n)) sol.num = n; if (obj.tolerance != null) sol.tol = Math.abs(parseNum(obj.tolerance) || 0); }
       if ((type === 'text' || type === 'fix') && (obj.solution || obj.correct)) sol.accepted = [].concat(obj.solution || obj.correct).map(String);
       if (type === 'order') sol.order = options;
+      const ex = obj.explanation || obj.erklaerung || obj['erklärung'];
+      if (ex) sol.explain = String(ex).slice(0, 400);
       const t = { type: TYPES.includes(type) ? type : 'text', question: String(obj.question || obj.frage || obj.prompt || obj.task || obj.aufgabe || ''), options, initialText: String(obj.initialText || obj.sentence || obj.satz || ''), multi: !!obj.multi, unit: String(obj.unit || ''), solution: sol };
       if (!t.question) { if (t.type === 'fix' && t.initialText) t.question = 'Korrigiere den Fehler im Satz.'; else if (t.type === 'gap') t.question = 'Setze die fehlenden Wörter ein.'; else if (t.type === 'match') t.question = 'Ordne richtig zu.'; }
       if (type === 'rate' && Array.isArray(obj.items)) t.initialText = obj.items.map(x => String(x).replace(/\|/g, '/')).slice(0, 8).join('\n');
@@ -3766,7 +3754,7 @@
       if (t.type === 'match') return (t.matchSource || '').split('\n').join('<br>');
       return '';
     }
-    const AI_SYS_LIST = 'Du bist eine erfahrene Lehrperson der Sekundarstufe I in der Schweiz (Schülerinnen und Schüler 13 bis 15 Jahre). Du erstellst kurze Fragen für eine Live-Abfrage im Unterricht. Schweizer Rechtschreibung (immer «ss», nie «ß»), einfache, altersgerechte Sprache, jede Frage fachlich korrekt und mit genau einer eindeutigen Lösung (ausser Wortwolke und Ampel). Antworte AUSSCHLIESSLICH mit einem JSON-Array, ohne Text davor oder danach und ohne Markdown. Jedes Element hat die Felder: "type" (text, mc, ampel, fix, order, tf, cloud, number, gap, match, rate), "question" (Fragetext oder Arbeitsauftrag, bei JEDEM Typ Pflicht; bei fix zum Beispiel «Korrigiere den Fehler im Satz.»). Zusätzlich je nach Typ: mc: "options" (3 bis 5 Antwortmöglichkeiten) und "correct" (Liste der Texte der richtigen Optionen, genau so wie in options); text: "solution" (Musterlösung als Text); tf: "correct" ("richtig" oder "falsch"); number: "correct" (Zahl) und optional "tolerance" und "unit"; fix: "initialText" (Satz mit so vielen Fehlern, wie der Wunsch verlangt; ohne Angabe genau ein Fehler) und "solution" (korrigierter Satz); order: "options" (Elemente in der richtigen Reihenfolge); cloud: "maxTerms" (1 bis 5); ampel: nur "question"; gap: "gapText" (Satz oder kurzer Text, die einzusetzenden Wörter in eckigen Klammern, 1 bis 8 Lücken, mehrere richtige Varianten mit / getrennt) und "question" (Arbeitsauftrag); match: "pairs" (Liste von 2 bis 8 Paaren als [links, rechts], die rechten Seiten verschieden) und "question"; rate (Selbsteinschätzung): "items" (1 bis 8 Themen als Liste) und "question".';
+    const AI_SYS_LIST = 'Du bist eine erfahrene Lehrperson der Sekundarstufe I in der Schweiz (Schülerinnen und Schüler 13 bis 15 Jahre). Du erstellst kurze Fragen für eine Live-Abfrage im Unterricht. Schweizer Rechtschreibung (immer «ss», nie «ß»), einfache, altersgerechte Sprache, jede Frage fachlich korrekt und mit genau einer eindeutigen Lösung (ausser Wortwolke und Ampel). Gib bei jeder Frage ausser ampel, cloud und rate immer die Lösung mit. Die Lösung steht immer IN der Frage selbst. Erstelle NIE eine eigene Frage oder Folie, die nur die Lösung oder Auflösung enthält. Antworte AUSSCHLIESSLICH mit einem JSON-Array, ohne Text davor oder danach und ohne Markdown. Optionales Feld bei jedem Element: "explanation" (ein kurzer Satz, der zur Lösung gezeigt wird). Jedes Element hat die Felder: "type" (text, mc, ampel, fix, order, tf, cloud, number, gap, match, rate), "question" (Fragetext oder Arbeitsauftrag, bei JEDEM Typ Pflicht; bei fix zum Beispiel «Korrigiere den Fehler im Satz.»). Zusätzlich je nach Typ: mc: "options" (3 bis 5 Antwortmöglichkeiten) und "correct" (Liste der Texte der richtigen Optionen, genau so wie in options); text: "solution" (Musterlösung als Text); tf: "correct" ("richtig" oder "falsch"); number: "correct" (Zahl) und optional "tolerance" und "unit"; fix: "initialText" (Satz mit so vielen Fehlern, wie der Wunsch verlangt; ohne Angabe genau ein Fehler) und "solution" (korrigierter Satz); order: "options" (Elemente in der richtigen Reihenfolge); cloud: "maxTerms" (1 bis 5); ampel: nur "question"; gap: "gapText" (Satz oder kurzer Text, die einzusetzenden Wörter in eckigen Klammern, 1 bis 8 Lücken, mehrere richtige Varianten mit / getrennt) und "question" (Arbeitsauftrag); match: "pairs" (Liste von 2 bis 8 Paaren als [links, rechts], die rechten Seiten verschieden) und "question"; rate (Selbsteinschätzung): "items" (1 bis 8 Themen als Liste) und "question".';
     let aiLastRaw = '';
     function renderAiResult() {
         document.getElementById('ai-result').innerHTML = aiTpls.map((t, k) => `
@@ -3854,7 +3842,7 @@
       if (!currentUser) return toast('Bitte mit dem Lehrerkonto anmelden.');
       const type = currentQuestionType || 'text';
       const have = document.getElementById('input-question').value.trim();
-      const system = 'Du bist eine erfahrene Lehrperson der Sekundarstufe I in der Schweiz (Schülerinnen und Schüler 13 bis 15 Jahre). Du erstellst GENAU EINE kurze Frage für eine Live-Abfrage im Unterricht. Schweizer Rechtschreibung (immer «ss», nie «ß»), einfache, altersgerechte Sprache, fachlich korrekt, mit genau einer eindeutigen Lösung (ausser Wortwolke und Ampel). Antworte AUSSCHLIESSLICH mit einem einzigen JSON-Objekt, ohne Text davor oder danach und ohne Markdown. Felder: "type" (immer der verlangte Typ), "question" (Fragetext oder Arbeitsauftrag). Zusätzlich je nach Typ: mc: "options" (3 bis 5 Möglichkeiten) und "correct" (Liste der Texte der richtigen Optionen, genau wie in options); text: "solution" (Musterlösung); tf: "correct" ("richtig" oder "falsch"); number: "correct" (Zahl), optional "tolerance" und "unit"; fix: "initialText" (Satz mit so vielen Fehlern, wie der Wunsch verlangt; ohne Angabe genau ein Fehler) und "solution" (korrigierter Satz); order: "options" (Elemente in der richtigen Reihenfolge); cloud: "maxTerms" (1 bis 5); ampel: nur "question"; gap: "gapText" (Text mit den einzusetzenden Wörtern in eckigen Klammern, 1 bis 8 Lücken, mehrere richtige Varianten mit / getrennt) und "question"; match: "pairs" (2 bis 8 Paare als [links, rechts], rechte Seiten verschieden) und "question"; rate (Selbsteinschätzung): "items" (1 bis 8 Themen als Liste) und "question".';
+      const system = 'Du bist eine erfahrene Lehrperson der Sekundarstufe I in der Schweiz (Schülerinnen und Schüler 13 bis 15 Jahre). Du erstellst GENAU EINE kurze Frage für eine Live-Abfrage im Unterricht. Schweizer Rechtschreibung (immer «ss», nie «ß»), einfache, altersgerechte Sprache, fachlich korrekt, mit genau einer eindeutigen Lösung (ausser Wortwolke und Ampel). Gib ausser bei ampel, cloud und rate immer die Lösung mit. Antworte AUSSCHLIESSLICH mit einem einzigen JSON-Objekt, ohne Text davor oder danach und ohne Markdown. Optionales Feld "explanation" (ein kurzer Satz, der zur Lösung gezeigt wird). Felder: "type" (immer der verlangte Typ), "question" (Fragetext oder Arbeitsauftrag). Zusätzlich je nach Typ: mc: "options" (3 bis 5 Möglichkeiten) und "correct" (Liste der Texte der richtigen Optionen, genau wie in options); text: "solution" (Musterlösung); tf: "correct" ("richtig" oder "falsch"); number: "correct" (Zahl), optional "tolerance" und "unit"; fix: "initialText" (Satz mit so vielen Fehlern, wie der Wunsch verlangt; ohne Angabe genau ein Fehler) und "solution" (korrigierter Satz); order: "options" (Elemente in der richtigen Reihenfolge); cloud: "maxTerms" (1 bis 5); ampel: nur "question"; gap: "gapText" (Text mit den einzusetzenden Wörtern in eckigen Klammern, 1 bis 8 Lücken, mehrere richtige Varianten mit / getrennt) und "question"; match: "pairs" (2 bis 8 Paare als [links, rechts], rechte Seiten verschieden) und "question"; rate (Selbsteinschätzung): "items" (1 bis 8 Themen als Liste) und "question".';
       const user = 'Typ: ' + type + '\nWunsch: ' + wish + (have ? '\nBestehender Fragetext (als Ausgangspunkt, darf verbessert werden): ' + have : '');
       go.disabled = true; st.textContent = 'Die KI arbeitet …';
       try {
@@ -3897,6 +3885,8 @@ FORMAT
 - Erste Zeile: Ablauf: Titel des Ablaufs
 - Danach genau eine Zeile pro Frage. Die Teile einer Zeile sind mit « | » getrennt.
 - Jede Zeile beginnt mit dem Fragetyp, dann folgt die Frage, dann die Angaben des Typs.
+- Jede Frage (ausser ampel, cloud, rate) MUSS ihre Lösung in derselben Zeile enthalten.
+- Erstelle KEINE eigenen Zeilen oder Fragen für Lösungen und keinen Lösungsteil am Schluss.
 - Optional am Ende einer Zeile: | Erklärung: ein kurzer Satz, der zusammen mit der Lösung gezeigt wird.
 - Keine Nummerierung, keine Zeilenumbrüche innerhalb einer Zeile, nur diese Fragetypen.
 
@@ -3935,6 +3925,122 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
     const importFalse = (v) => /^(false|falsch|f|nein|0|❌|✗)$/i.test(String(v).trim());
     const EXPLAIN_RE = /^(erkl[äa]rung|erkl\.?|explanation)\s*[:：]\s*([\s\S]*)$/i;
 
+    // ---------- Lösungen ausserhalb der Fragezeile in die Frage einbauen ----------
+    const SOL_RE = /^(?:l[öo]e?sung|musterl[öo]sung|richtige antwort|antwort|aufl[öo]sung|lsg\.?|solution|answer)\s*[:：=]\s*([\s\S]*)$/i;
+    const SOL_HEAD_RE = /^(?:#+\s*)?(?:l[öo]e?sungen|l[öo]e?sungsschl[üu]ssel|musterl[öo]sungen|aufl[öo]sung|solutions|answer key|l[öo]e?sung)\s*:?$/i;
+    const NO_SOLUTION_TYPES = ['ampel', 'cloud', 'rate', 'round'];
+    const solPlain = (l) => String(l).replace(/\*\*/g, '').replace(/^\s*(?:[-*•>]\s+)/, '').trim();
+    const solNorm = (x) => String(x).toLowerCase().replace(/[«»“”„"'’]/g, '').replace(/\s+/g, ' ').replace(/[.!]+$/, '').trim();
+
+    // Trägt den Lösungstext passend zum Fragetyp ein. false = nicht zuordenbar
+    function applySolution(t, text) {
+      let v = solPlain(text).replace(/\s*\|\s*$/, '').trim();
+      if (!v) return false;
+      const ex = v.match(/(?:^|\s*\|\s*|\s+)(?:erkl[äa]rung|explanation)\s*[:：]\s*([\s\S]*)$/i);
+      if (ex) { t.solution.explain = ex[1].trim().slice(0, 400); v = v.slice(0, ex.index).replace(/[|–—-]\s*$/, '').trim(); if (!v) return true; }
+      if (NO_SOLUTION_TYPES.includes(t.type)) { if (!t.solution.explain) t.solution.explain = v.slice(0, 400); return true; }
+      // «Falsch – weil …»: vorne die Lösung, hinten die Erklärung
+      const cut = v.match(/^(.+?)(?:\s+[–—-]\s+|\s+\()(.+?)\)?$/);
+      const head = cut ? cut[1].trim() : v;
+      const tail = cut ? cut[2].trim() : '';
+      const keepTail = () => { if (tail && !t.solution.explain) t.solution.explain = tail.slice(0, 400); };
+      if (t.type === 'text' || t.type === 'fix') { t.solution.accepted = v.split('|').map(x => x.trim()).filter(Boolean); return true; }
+      if (t.type === 'tf') {
+        const w = head.match(/^(richtig|falsch|wahr|true|false|ja|nein|✓|✔|✅|✗|❌|r|f)(?![\wäöü])[\s.,:;]*([\s\S]*)$/i);
+        if (!w) return false;
+        t.solution.tf = /^(richtig|wahr|true|ja|✓|✔|✅|r)$/i.test(w[1]) ? 'true' : 'false';
+        const more = (tail || w[2]).trim(); if (more && !t.solution.explain) t.solution.explain = more.slice(0, 400);
+        return true;
+      }
+      if (t.type === 'number') {
+        const m = head.replace(/[’']/g, '').match(/-?\d+(?:[.,]\d+)?/);
+        if (!m) return false;
+        t.solution.num = parseNum(m[0]); keepTail(); return true;
+      }
+      if (t.type === 'mc') {
+        const find = (x) => {
+          const n = solNorm(String(x).replace(/^\*\s*/, ''));
+          let o = t.options.find(o => solNorm(o) === n);
+          if (o == null) { const L = n.match(/^([a-h])\)?$/); if (L) o = t.options[L[1].charCodeAt(0) - 97]; }
+          if (o == null) { const L = String(x).match(/^\s*([a-hA-H])[).:]\s+(.+)$/); if (L) o = t.options.find(o => solNorm(o) === solNorm(L[2])); }
+          return o == null ? null : o;
+        };
+        const tries = [[v], [head], head.split(/\s*(?:;|,|\||\bund\b|\band\b|\+|&)\s*/i).filter(Boolean)];
+        for (let k = 0; k < tries.length; k++) {
+          const found = tries[k].map(find);
+          if (found.length && found.every(x => x !== null)) { t.solution.mcCorrect = [...new Set(found)]; t.multi = t.multi || t.solution.mcCorrect.length > 1; if (k === 1) keepTail(); return true; }
+        }
+        return false;
+      }
+      if (t.type === 'order') {
+        const parts = v.split(/\s*(?:→|->|=>|>|;|\||,)\s*/).map(x => x.replace(/^\d+\s*[.)]\s*/, '')).filter(Boolean);
+        const sorted = parts.map(x => t.options.find(o => solNorm(o) === solNorm(x)));
+        if (parts.length !== t.options.length || sorted.some(x => x === undefined) || new Set(sorted).size !== sorted.length) return false;
+        t.options = sorted; return true;
+      }
+      if (t.type === 'gap') {
+        if (/\[[^\]]+\]/.test(v)) { t.gapSource = v; return true; }
+        const blanks = String(t.gapSource || '').match(/_{2,}|\[\s*\]|…/g) || [];
+        const words = (blanks.length === 1 ? [v] : v.split(/\s*(?:;|,|\|)\s*/)).map(x => x.replace(/^\d+\s*[.)]\s*/, '').trim()).filter(Boolean);
+        if (!blanks.length || words.length !== blanks.length) return false;
+        let k = 0; t.gapSource = t.gapSource.replace(/_{2,}|\[\s*\]|…/g, () => '[' + words[k++] + ']');
+        return true;
+      }
+      if (t.type === 'match') {
+        const pairs = v.split(/\s*(?:;|\|)\s*/).map(x => x.replace(/\s*(?:→|->|=>)\s*/, ' = ')).filter(x => x.includes('='));
+        if (pairs.length < 2) return false;
+        t.matchSource = pairs.join('\n'); return true;
+      }
+      return false;
+    }
+    function hasSolution(f) {
+      if (NO_SOLUTION_TYPES.includes(f.type)) return true;
+      return !!solutionLabelBase({ type: f.type, unit: f.unit, initialText: f.initialText }, f.solution || {});
+    }
+    // Zeilenformat → { title, list: [{ no, res }] }
+    function readImportLines(text) {
+      let title = '', inBlock = false, last = null;
+      const list = [];
+      const attach = (entry, value, no) => {
+        if (!entry || !entry.res.t) return list.push({ no, res: { err: 'Lösung «' + String(value).slice(0, 30) + '» passt zu keiner Frage' } });
+        if (!applySolution(entry.res.t, value)) entry.warn = 'Lösung «' + String(value).slice(0, 40) + '» konnte nicht zugeordnet werden';
+      };
+      const questions = () => list.filter(x => x.res.t || x.isQuestion);
+      text.split(/\r?\n/).forEach((line, i) => {
+        const no = i + 1;
+        const raw = line.trim();
+        if (!raw || raw.startsWith('```') || /^[-=_*]{3,}$/.test(raw)) return;
+        const l = solPlain(raw);
+        if (SOL_HEAD_RE.test(l)) { inBlock = true; return; }
+        if (inBlock) {
+          const m = l.match(/^(?:(?:frage|aufgabe|nr\.?|zu)\s*)?(\d{1,2})\s*(?:[.):=|–—-])\s*([\s\S]+)$/i);
+          if (m) { const target = questions()[Number(m[1]) - 1]; attach(target, m[2].replace(SOL_RE, '$1'), no); last = target; return; }
+          const e = l.match(EXPLAIN_RE);
+          if (e && last && last.res.t) { last.res.t.solution.explain = e[2].trim().slice(0, 400); return; }
+          if (!l.includes('|')) { list.push({ no, res: { err: 'Im Lösungsteil fehlt die Fragennummer: «' + l.slice(0, 30) + '»' } }); return; }
+          inBlock = false;
+        }
+        if (raw.startsWith('#') || raw.startsWith('//')) return;
+        const title_ = l.match(/^(?:ablauf|titel|title|name)\s*[:：]\s*(.+)$/i);
+        if (title_ && !l.includes('|')) { title = title_[1].trim(); return; }
+        const numbered = l.match(/^(?:l[öo]e?sung|aufl[öo]sung)\s*(?:zu\s*)?(?:frage|aufgabe|nr\.?)?\s*(\d{1,2})\s*[:：|=]\s*([\s\S]+)$/i);
+        if (numbered) { attach(questions()[Number(numbered[1]) - 1], numbered[2], no); return; }
+        const s = l.match(SOL_RE) || l.match(/^(?:l[öo]e?sung|aufl[öo]sung|musterl[öo]sung)\s*\|\s*([\s\S]+)$/i);
+        if (s) { attach(last, s[1], no); return; }
+        const e = l.match(EXPLAIN_RE);
+        if (e && !l.startsWith('|')) { if (last && last.res.t) last.res.t.solution.explain = e[2].trim().slice(0, 400); return; }
+        // eigene «Lösungs-Folie» der KI → in die genannte bzw. vorherige Frage einbauen
+        const parts = l.split('|').map(x => x.trim());
+        const slide = parts.length > 2 && parts[1].match(/^(?:l[öo]e?sung|musterl[öo]sung|l[öo]e?sungen|aufl[öo]sung)(?:\s+(?:zu\s+)?(?:frage|aufgabe|nr\.?)?\s*(\d{1,2}))?\s*[:.]?$/i);
+        if (slide) { attach(slide[1] ? questions()[Number(slide[1]) - 1] : last, parts.slice(2).join(' | '), no); return; }
+        const res = importParseLine(l);
+        const entry = { no, res, isQuestion: l.includes('|') };
+        list.push(entry);
+        last = entry;
+      });
+      return { title, list };
+    }
+
     // Eine Zeile «typ | frage | …» → Vorlage (oder Fehlertext)
     function importParseLine(line) {
       let l = line.replace(/^\s*(?:[-*•]\s+|\d+\s*[.)]\s+)/, '');
@@ -3943,7 +4049,8 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
       if (!type) return { err: 'Fragetyp «' + parts[0].slice(0, 30) + '» nicht erkannt (erlaubt: text, mc, tf, ampel, fix, order, cloud, number, gap, match, rate)' };
       let explain = '';
       const rest = [];
-      parts.slice(2).forEach(p => { const m = p.match(EXPLAIN_RE); if (m) explain = m[2].trim(); else if (p !== '') rest.push(p); });
+      let given = '';
+      parts.slice(2).forEach(p => { const m = p.match(EXPLAIN_RE), g = p.match(SOL_RE); if (m) explain = m[2].trim(); else if (g) given = g[1].trim(); else if (p !== '') rest.push(p); });
       const t = { type, question: parts[1] || '', options: [], initialText: '', solution: {} };
       if (type === 'text') { if (rest.length) t.solution.accepted = rest; }
       else if (type === 'mc') {
@@ -3966,6 +4073,7 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
       else if (type === 'match') { t.matchSource = rest.join('\n'); }
       else if (type === 'rate') { t.initialText = rest.join('\n'); }
       if (explain) t.solution.explain = explain.slice(0, 400);
+      if (given) applySolution(t, given);
       return { t };
     }
     function importJsonItem(o) {
@@ -3981,6 +4089,9 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
       const ex = o.explanation || o.erklaerung || o['erklärung'];
       if (ex) sol.explain = String(ex).slice(0, 400);
       const t = { type, question: String(o.question || o.frage || o.prompt || o.aufgabe || ''), options: type === 'order' || type === 'mc' ? options : [], initialText: String(o.initialText || ''), multi: !!o.multi || sol.mcCorrect && sol.mcCorrect.length > 1, maxTerms: o.maxTerms, unit: String(o.unit || o.einheit || ''), solution: sol };
+      if (type === 'gap') t.gapSource = String(o.gapSource || o.gapText || '');
+      if (type === 'match') t.matchSource = String(o.matchSource || (Array.isArray(o.pairs) ? o.pairs.map(x => [].concat(x).join(' = ')).join('\n') : ''));
+      if (type === 'rate' && !t.initialText && Array.isArray(o.items)) t.initialText = o.items.map(String).join('\n');
       if (type === 'fix') t.initialText = String(o.initialText || o.satz || '');
       if (type === 'gap') t.gapSource = String(o.gapSource || o.text || o.satz || '');
       if (type === 'match') t.matchSource = Array.isArray(o.pairs || o.paare) ? (o.pairs || o.paare).map(p => Array.isArray(p) ? p.join(' = ') : String(p)).join('\n') : String(o.matchSource || '');
@@ -3996,24 +4107,19 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
       if (/^[\[{]/.test(text)) {
         try {
           const j = JSON.parse(text);
-          const arr = Array.isArray(j) ? j : (j.fragen || j.questions || j.items || j.steps || [j]);
+          const arr = Array.isArray(j) ? j : j.type ? [j] : (j.fragen || j.questions || j.items || j.steps || [j]);
           out.title = Array.isArray(j) ? '' : String(j.titel || j.title || j.ablauf || j.name || '');
           list = arr.map((o, i) => ({ no: i + 1, res: { t: importJsonItem(o || {}) } }));
         } catch (e) { out.items.push({ no: 1, err: 'JSON konnte nicht gelesen werden' }); return out; }
       } else {
-        text.split(/\r?\n/).forEach((line, i) => {
-          const l = line.trim();
-          if (!l || l.startsWith('```') || l.startsWith('#') || l.startsWith('//')) return;
-          const m = l.match(/^(?:ablauf|titel|title|name)\s*[:：]\s*(.+)$/i);
-          if (m && !l.includes('|')) { out.title = m[1].trim(); return; }
-          list.push({ no: i + 1, res: importParseLine(l) });
-        });
+        const r = readImportLines(text);
+        out.title = r.title; list = r.list;
       }
-      list.forEach(({ no, res }) => {
+      list.forEach(({ no, res, warn }) => {
         if (res.err) return out.items.push({ no, err: res.err });
         const form = importToForm(res.t);
         const err = formError(form);
-        out.items.push(err ? { no, t: res.t, err: err.replace(/^Bitte /, '') } : { no, t: res.t, form });
+        out.items.push(err ? { no, t: res.t, err: err.replace(/^Bitte /, '') } : { no, t: res.t, form, warn });
       });
       return out;
     }
@@ -4069,16 +4175,50 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
       const tEl = document.getElementById('flow-import-title');
       if (!importTitleTouched) tEl.value = res.title;
       const ok = res.items.filter(i => !i.err), bad = res.items.filter(i => i.err);
+      const missing = ok.filter(i => !hasSolution(i.form)).length;
       const box = document.getElementById('flow-import-preview');
       if (!raw.trim()) box.innerHTML = '<span style="color:#64748b">Noch nichts eingefügt.</span>';
-      else box.innerHTML = `<div style="font-weight:700;color:${ok.length ? '#047857' : '#b91c1c'};margin-bottom:6px">${ok.length} Frage${ok.length === 1 ? '' : 'n'} erkannt${bad.length ? ' · ' + bad.length + ' unklar (werden übersprungen)' : ''}</div>`
-        + res.items.map((i, n) => i.err
+      else box.innerHTML = `<div style="font-weight:700;color:${ok.length ? '#047857' : '#b91c1c'};margin-bottom:6px">${ok.length} Frage${ok.length === 1 ? '' : 'n'} erkannt${missing ? ' · <span style="color:#b45309">' + missing + ' ohne Lösung</span>' : ''}${bad.length ? ' · <span style="color:#b91c1c">' + bad.length + ' unklar (werden übersprungen)</span>' : ''}</div>`
+        + res.items.map(i => i.err
           ? `<div style="color:#b91c1c;padding:3px 0">⚠ Zeile ${i.no}: ${escapeHTML(i.err)}</div>`
-          : `<div style="padding:3px 0;color:#0f172a"><span style="color:#047857">✓</span> <b>${ok.indexOf(i) + 1}.</b> <span style="font-size:10px;font-weight:700;color:#4f46e5;text-transform:uppercase">${escapeHTML(TYPE_LABELS[i.form.type])}</span> ${escapeHTML(i.form.question.slice(0, 90))}${i.form.solution.explain ? ' <span style="color:#64748b">· mit Erklärung</span>' : ''}</div>`).join('');
+          : `<div style="padding:5px 0;border-bottom:1px solid #f1f5f9;color:#0f172a;overflow-wrap:anywhere"><span style="color:#047857">✓</span> <b>${ok.indexOf(i) + 1}.</b> <span style="font-size:10px;font-weight:700;color:#4f46e5;text-transform:uppercase">${escapeHTML(TYPE_LABELS[i.form.type])}</span> ${escapeHTML(i.form.question.slice(0, 160))}${previewSolution(i)}</div>`).join('');
       const btn = document.getElementById('flow-import-ok');
       btn.disabled = !ok.length;
       btn.style.opacity = ok.length ? '1' : '.5';
-      btn.textContent = ok.length ? ok.length + ' Frage' + (ok.length === 1 ? '' : 'n') + ' importieren' : 'Importieren';
+      btn.textContent = ok.length ? 'Als Ablauf speichern (' + ok.length + ')' : 'Als Ablauf speichern';
+      document.getElementById('flow-import-form').style.display = ok.length === 1 ? 'inline-block' : 'none';
+    }
+    function previewSolution(i) {
+      const f = i.form;
+      const line = (color, text) => `<div style="margin-left:18px;font-size:12px;color:${color}">${escapeHTML(text)}</div>`;
+      let out = '';
+      if (f.initialText && f.type === 'fix') out += line('#475569', 'Satz: ' + f.initialText);
+      if (f.type === 'mc') out += line('#475569', f.options.join(' · '));
+      const base = solutionLabelBase({ type: f.type, unit: f.unit, initialText: f.initialText }, f.solution);
+      if (NO_SOLUTION_TYPES.includes(f.type)) out += line('#94a3b8', 'Keine Lösung nötig');
+      else if (base) out += line('#047857', 'Lösung: ' + base);
+      else out += line('#b45309', '⚠ Lösung fehlt');
+      if (f.solution.explain) out += line('#64748b', 'Erklärung: ' + f.solution.explain);
+      if (i.warn) out += line('#b45309', '⚠ ' + i.warn);
+      return out;
+    }
+    function importIntoForm() {
+      const ok = importState.items.filter(i => !i.err);
+      if (ok.length !== 1) return;
+      closeFlowImport();
+      fillForm(ok[0].form);
+      toast('Frage ins Formular geladen. Bitte prüfen.');
+    }
+    // KI-Vorschläge → gleiches Fenster (Vorschau mit Lösungen, «Als Ablauf speichern»)
+    function aiAsFlow() {
+      if (!aiTpls.length) return;
+      const json = JSON.stringify(aiTpls.map(t => {
+        const sol = t.solution || {};
+        return { type: t.type, question: t.question, options: t.options, initialText: t.initialText, multi: t.multi, maxTerms: t.maxTerms, unit: t.unit, gapSource: t.gapSource, matchSource: t.matchSource, correct: sol.mcCorrect || sol.tf || (sol.num != null ? sol.num : sol.accepted), tolerance: sol.tol, explanation: sol.explain };
+      }), null, 1);
+      closeAiModal();
+      openFlowImport(json);
+      document.getElementById('flow-import-title').focus();
     }
     async function runFlowImport() {
       const ok = importState.items.filter(i => !i.err);
@@ -4119,7 +4259,7 @@ ampel | Wie sicher fühlst du dich beim Thema?`;
 Die Lehrperson beschreibt, was sie für einen Ablauf mit Live-Fragen braucht. Schreibe NUR einen kurzen Plan, formuliere die Fragen noch nicht aus.
 Format: Erste Zeile «Titel: …». Danach pro Zeile «N. Fragetyp – worum es in dieser Frage geht».
 Erlaubte Fragetypen: Kurzantwort, Multiple Choice, Richtig/Falsch, Ampel, Satz-Korrektur, Reihenfolge, Wortwolke, Zahl/Schätzung, Lückentext, Zuordnen, Selbsteinschätzung.
-Halte dich genau an die gewünschte Anzahl und Verteilung der Fragetypen. Wähle sonst passende Typen und mische sie sinnvoll. Höchstens 12 Fragen. Keine weiteren Erklärungen.`;
+Halte dich genau an die gewünschte Anzahl und Verteilung der Fragetypen. Wähle sonst passende Typen und mische sie sinnvoll. Höchstens 12 Fragen. Plane NIE eine eigene Frage oder Folie für Lösungen oder die Auflösung: jede Lösung wird später in ihre Frage eingebaut. Keine weiteren Erklärungen.`;
     const AI_SET_SYSTEM = () => `Du erzeugst einen Ablauf mit Live-Fragen für den Unterricht (App «Lightning»). Gib NUR den fertigen Text im unten beschriebenen Format aus, ohne Codeblock und ohne weitere Erklärungen. Setze den verbindlichen Plan der Lehrperson Frage für Frage um.
 Gib bei jeder Frage immer die Lösung an: tf richtig/falsch; mc mit * bei den richtigen Antworten; text mindestens eine Musterlösung; fix den korrigierten Satz; number die Zahl; gap die Lücken in eckigen Klammern; match die Paare; order die richtige Reihenfolge. Füge wo sinnvoll «| Erklärung: …» an (ein kurzer Satz).
 Sprache der Fragen: wie im Wunsch angegeben, sonst Deutsch (Schweizer Rechtschreibung: ss statt ß). Die Typen ampel, cloud und rate haben keine Lösung.
@@ -4156,17 +4296,23 @@ Sprache der Fragen: wie im Wunsch angegeben, sonst Deutsch (Schweizer Rechtschre
       } catch (e) { st.textContent = '⚠ ' + (e.message || 'Die KI hat nicht geantwortet.'); }
       finally { flowAiBusy = false; }
     }
-    // Nur Zeilen im Importformat behalten (Codeblöcke und Erklärtext der KI entfernen)
+    // Codeblöcke und Begleittext der KI entfernen; Lösungszeilen und Lösungsteil behalten
     function cleanAiSet(raw) {
       let t = String(raw || '');
-      const fence = t.match(/```[a-z]*\n([\s\S]*?)```/i);
-      if (fence) t = fence[1];
+      const fences = [...t.matchAll(/```[a-z]*\n([\s\S]*?)```/gi)].map(m => m[1]);
+      if (fences.length) t = fences.join('\n');
+      let inBlock = false;
       return t.split(/\r?\n/).map(l => l.trim()).filter(l => {
         if (!l) return false;
-        if (/^(?:ablauf|titel|title|name)\s*[:：]/i.test(l) && !l.includes('|')) return true;
-        return l.includes('|') && !!importTypeOf(l.replace(/^\s*(?:[-*•]\s+|\d+\s*[.)]\s+)/, '').split('|')[0]);
+        const p = solPlain(l);
+        if (SOL_HEAD_RE.test(p)) { inBlock = true; return true; }
+        if (/^(?:ablauf|titel|title|name)\s*[:：]/i.test(p) && !p.includes('|')) return true;
+        if (inBlock && /^(?:(?:frage|aufgabe|nr\.?|zu)\s*)?\d{1,2}\s*[.):=|–—-]/i.test(p)) return true;
+        if (SOL_RE.test(p) || EXPLAIN_RE.test(p) || /^(?:l[öo]e?sung|aufl[öo]sung)\b.*[:|]/i.test(p)) return true;
+        return p.includes('|') && !!importTypeOf(p.replace(/^\d+\s*[.)]\s+/, '').split('|')[0]);
       }).join('\n');
     }
+    const aiSetMissing = (text) => parseFlowImport(text).items.filter(i => i.err || !hasSolution(i.form) || i.warn).length;
     async function flowAiBuild() {
       if (flowAiBusy) return;
       if (!$('flow-ai-plan').value.trim()) return toast('Der Plan ist leer.');
@@ -4174,60 +4320,21 @@ Sprache der Fragen: wie im Wunsch angegeben, sonst Deutsch (Schweizer Rechtschre
       const st = $('flow-ai-status');
       try {
         const ans = await askAI(AI_SET_SYSTEM(), aiUserText(true), (t) => { st.textContent = t; }, 4000);
-        const text = cleanAiSet(ans);
+        let text = cleanAiSet(ans);
+        if (text && aiSetMissing(text)) {
+          // einmal nachfordern, wenn Lösungen fehlen oder Zeilen unbrauchbar sind
+          st.textContent = 'Die KI ergänzt fehlende Lösungen …';
+          try {
+            const again = cleanAiSet(await askAI(AI_SET_SYSTEM(), aiUserText(true) + '\n\nDein erster Entwurf:\n' + text + '\n\nBei einigen Fragen fehlt die Lösung oder die Zeile ist fehlerhaft. Gib den vollständigen Ablauf nochmals aus, jede Lösung in ihrer Fragezeile.', (m) => { st.textContent = m; }, 4000));
+            if (again && parseFlowImport(again).items.length >= parseFlowImport(text).items.length && aiSetMissing(again) < aiSetMissing(text)) text = again;
+          } catch (e) { /* erster Entwurf bleibt; die Vorschau markiert, was fehlt */ }
+        }
         if (!text) { st.textContent = '⚠ Die KI hat kein lesbares Ergebnis geliefert. Bitte nochmals versuchen.'; return; }
         closeFlowAi();
         openFlowImport(text);
-        toast('Vorschlag der KI geladen – prüfe die Vorschau und importiere ihn');
+        toast('Vorschlag der KI geladen – prüfe die Lösungen und speichere den Ablauf');
       } catch (e) { st.textContent = '⚠ ' + (e.message || 'Die KI hat nicht geantwortet.'); }
       finally { flowAiBusy = false; }
-    }
-
-    function openImportModal() { document.getElementById('import-modal').classList.remove('hidden'); }
-    function closeImportModal() { document.getElementById('import-modal').classList.add('hidden'); }
-
-    function processQuickImport() {
-      const raw = document.getElementById('import-raw-text').value.trim();
-      if (!raw) return;
-      try {
-        let t;
-        if (raw.startsWith('{')) {
-          const obj = JSON.parse(raw);
-          const type = String(obj.type || 'text').toLowerCase();
-          const options = Array.isArray(obj.options) ? obj.options.map(String) : [];
-          const sol = {};
-          const corr = obj.correct != null ? [].concat(obj.correct) : [];
-          if (type === 'mc' && corr.length) sol.mcCorrect = corr.map(c => typeof c === 'number' ? options[c] : String(c)).filter(Boolean);
-          if (type === 'tf' && obj.correct != null) sol.tf = /^(true|richtig|wahr|r|1)$/i.test(String(obj.correct)) ? 'true' : 'false';
-          if (type === 'number' && obj.correct != null) { const n = parseNum(obj.correct); if (n !== null && !Number.isNaN(n)) sol.num = n; if (obj.tolerance != null) sol.tol = Math.abs(parseNum(obj.tolerance) || 0); }
-          if ((type === 'text' || type === 'fix') && obj.solution) sol.accepted = [].concat(obj.solution).map(String);
-          if (type === 'order') sol.order = options;
-          t = { type, question: obj.question || '', options, initialText: obj.initialText || '', multi: !!obj.multi, maxTerms: obj.maxTerms, unit: obj.unit || '', solution: sol };
-        } else {
-          // Pipe-Format: typ | frage | ...
-          const parts = raw.split('|').map(x => x.trim()).filter(Boolean);
-          const type = (parts[0] || '').toLowerCase();
-          const rest = parts.slice(2);
-          t = { type, question: parts[1] || '', options: [], initialText: '', solution: {} };
-          if (type === 'mc') {
-            t.options = rest.map(o => o.replace(/^\*\s*/, ''));
-            const corr = rest.filter(o => o.startsWith('*')).map(o => o.replace(/^\*\s*/, ''));
-            t.multi = corr.length > 1;
-            if (corr.length) t.solution.mcCorrect = corr;
-          } else if (type === 'order') { t.options = rest; t.solution.order = rest; }
-          else if (type === 'fix') { t.initialText = rest[0] || ''; if (rest[1]) t.solution.accepted = [rest[1]]; }
-          else if (type === 'text') { if (rest[0]) t.solution.accepted = rest; }
-          else if (type === 'tf') { if (rest[0]) t.solution.tf = /^(true|richtig|wahr|r|1)$/i.test(rest[0]) ? 'true' : 'false'; }
-          else if (type === 'cloud') { t.maxTerms = Number(rest[0]) || 3; }
-          else if (type === 'number') { const n = parseNum(rest[0]); if (n !== null && !Number.isNaN(n)) t.solution.num = n; if (rest[1]) t.solution.tol = Math.abs(parseNum(rest[1]) || 0); t.unit = rest[2] || ''; }
-        }
-        if (!TYPES.includes(t.type)) t.type = 'text';
-        fillForm(t);
-        document.getElementById('import-raw-text').value = '';
-        closeImportModal();
-      } catch (e) {
-        toast('Format konnte nicht gelesen werden.');
-      }
     }
 
     // =========================================================================
@@ -5312,8 +5419,8 @@ function openAppFeedback(){var q=new URLSearchParams({app:'lightning',version:'3
 /* ===== Zurück-Geste (Handy): ein Schritt zurück statt App schliessen ===== */
 (function(){
  let depth=0,ign=0,raf=0;
- const isSub=()=>{try{return !!(document.querySelector('#class-modal:not(.hidden),#qr-full:not(.hidden),#live-settings-modal:not(.hidden),#feedback-modal:not(.hidden),#import-modal:not(.hidden)')||(mode==='teacher'&&currentRoomCode))}catch(e){return false}};
- const goBack=()=>{try{const o=document.querySelectorAll('#class-modal,#qr-full,#live-settings-modal,#feedback-modal,#import-modal');let any=false;o.forEach(e=>{if(!e.classList.contains('hidden')){e.classList.add('hidden');any=true}});if(!any)goHome()}catch(e){}};
+ const isSub=()=>{try{return !!(document.querySelector('#class-modal:not(.hidden),#qr-full:not(.hidden),#live-settings-modal:not(.hidden),#feedback-modal:not(.hidden),#flow-import-modal:not(.hidden)')||(mode==='teacher'&&currentRoomCode))}catch(e){return false}};
+ const goBack=()=>{try{const o=document.querySelectorAll('#class-modal,#qr-full,#live-settings-modal,#feedback-modal');let any=false;if(!document.getElementById('flow-import-modal').classList.contains('hidden')){closeFlowImport();any=true}o.forEach(e=>{if(!e.classList.contains('hidden')){e.classList.add('hidden');any=true}});if(!any)goHome()}catch(e){}};
  function sync(){
   raf=0;const want=isSub();
   if(want&&!depth){history.pushState({sub:1},'');depth=1}
