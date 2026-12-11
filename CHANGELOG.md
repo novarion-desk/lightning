@@ -1,5 +1,9 @@
 # Changelog
 
+## Version 3.18 – 11.12.2026
+- Geändert: Die Lösung ist beim Start und nach jedem Folienwechsel (auch beim Zurückblättern) ausgeblendet und erscheint nur per Klick auf «💡 Lösung zeigen». Gilt für Abläufe und Schätzrunden. Schon aufgelöste Folien bleiben für Antworten geschlossen
+- Keine Änderung an den Firebase-Regeln nötig
+
 ## Version 3.17 – 11.12.2026
 - Neu: «📋 KI-Import» (links) und «📥 Ablauf importieren» (rechts) öffnen dasselbe Fenster. Mehrere Fragen werden mit «Als Ablauf speichern» direkt zu einem Ablauf; eine einzelne Frage lässt sich auch ins Formular laden
 - Neu: «✨ Mit KI erstellen»: Vorschläge mit «▶ Als Ablauf speichern» übernehmen (inkl. Lösung und Erklärung)

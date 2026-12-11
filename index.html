@@ -1761,10 +1761,10 @@
       const i = d.round.i + delta;
       if (i < 0 || i >= steps.length) return;
       roundBusy = true;
-      const seen = (d.round.done || []).includes(i);   // schon aufgelöst → Lösung bleibt sichtbar, Eingabe zu
+      const seen = (d.round.done || []).includes(i);   // schon aufgelöst → Eingabe bleibt zu; die Lösung erscheint erst wieder per Klick
       const next = { ...d, round: roundPublic(steps, i, d.round.id, d.round.done) };
       try {
-        await updateSession({ question: steps[i].q, round: next.round, revealed: seen ? solutionLabel(next, currentSolution) : null, locked: seen, showOnBeamer: seen, startedAt: FV.serverTimestamp() }, true);
+        await updateSession({ question: steps[i].q, round: next.round, revealed: null, locked: seen, showOnBeamer: seen, startedAt: FV.serverTimestamp() }, true);
         if (IS_DEMO && !seen) startDemoBots(currentRoomCode, { type: 'round', steps, i });
       } finally { roundBusy = false; }
     }
@@ -2126,10 +2126,9 @@
       roundBusy = true;
       const seen = (d.flow.done || []).includes(i);
       const pub = flowPublic(flowSteps[i], d.flow.id);
-      const label = seen ? solutionLabel(pub, flowSteps[i].solution || {}) : '';
       try {
         stopDemoBots();
-        await updateSession({ ...pub, flow: { ...d.flow, i }, revealed: label ? label.slice(0, 600) : null, locked: seen, showOnBeamer: seen, spotlightKey: null, startedAt: FV.serverTimestamp() }, true);
+        await updateSession({ ...pub, flow: { ...d.flow, i }, revealed: null, locked: seen, showOnBeamer: seen, spotlightKey: null, startedAt: FV.serverTimestamp() }, true);
         if (IS_DEMO && !seen) startDemoBots(currentRoomCode, demoFormFor(flowSteps, i));
       } finally { roundBusy = false; }
     }
